@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>The Big Ballers Gazette — Week 12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Archivo:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --yellow:#FFD400;
+    --yellow-deep:#F5C400;
+    --black:#111111;
+    --ink:#141414;
+    --red:#E10600;
+    --red-dark:#B00500;
+    --paper:#FFFDF2;
+    --paper-dim:#F7F1DC;
+    --shadow:8px 8px 0 var(--black);
+    --shadow-sm:5px 5px 0 var(--black);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--yellow);
+    color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--red);color:#fff}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+
+  /* ============ BREAKING TICKER ============ */
+  .ticker{
+    background:var(--black);color:#fff;
+    display:flex;align-items:stretch;
+    border-bottom:4px solid var(--red);
+    overflow:hidden;
+    position:relative;z-index:30;
+  }
+  .ticker-tag{
+    background:var(--red);color:#fff;
+    font-family:"Oswald",sans-serif;font-weight:700;letter-spacing:.14em;
+    font-size:.8rem;text-transform:uppercase;
+    display:flex;align-items:center;gap:.45rem;
+    padding:.45rem .8rem;white-space:nowrap;flex:0 0 auto;
+  }
+  .ticker-tag .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1.1s steps(2,start) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .ticker-track{overflow:hidden;flex:1 1 auto;display:flex;align-items:center}
+  .ticker-move{display:flex;white-space:nowrap;animation:tick 40s linear infinite;will-change:transform}
+  .ticker-move span{
+    font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.06em;
+    text-transform:uppercase;font-size:.85rem;padding:0 1.6rem;
+  }
+  .ticker-move b{color:var(--yellow);font-weight:700}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion: reduce){
+    .ticker-move{animation:none}
+    .ticker-tag .dot{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ============ WEEK SWITCHER ============ */
+  .weeknav{
+    position:sticky;top:0;z-index:25;
+    background:var(--paper);
+    border-bottom:4px solid var(--black);
+    display:flex;align-items:center;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .weeknav::-webkit-scrollbar{display:none}
+  .weeknav .brand{
+    font-family:"Anton",sans-serif;font-size:1rem;letter-spacing:.03em;
+    padding:.55rem .9rem;white-space:nowrap;border-right:3px solid var(--black);
+    background:var(--black);color:var(--yellow);
+  }
+  .weeknav a,.weeknav .current{
+    font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    font-size:.85rem;padding:.55rem 1rem;white-space:nowrap;text-decoration:none;
+    border-right:2px solid var(--black);
+  }
+  .weeknav a:hover{background:var(--yellow)}
+  .weeknav .current{background:var(--red);color:#fff}
+  .weeknav .est{
+    margin-left:auto;font-family:"Oswald",sans-serif;font-size:.72rem;letter-spacing:.12em;
+    text-transform:uppercase;padding:.55rem .9rem;white-space:nowrap;color:#444;
+  }
+
+  .sheet{
+    max-width:1180px;margin:0 auto;background:var(--paper);
+    border-left:4px solid var(--black);border-right:4px solid var(--black);
+    box-shadow:0 0 0 4px var(--black);
+  }
+
+  /* ============ MASTHEAD ============ */
+  .masthead{
+    background:var(--yellow);
+    border-bottom:6px solid var(--black);
+    padding:1.4rem 1.2rem 1.1rem;
+    text-align:center;position:relative;overflow:hidden;
+  }
+  .masthead::before,.masthead::after{
+    content:"";position:absolute;top:0;bottom:0;width:130px;opacity:.16;pointer-events:none;
+    background-image:radial-gradient(var(--black) 1.6px, transparent 1.7px);
+    background-size:11px 11px;
+  }
+  .masthead::before{left:0}
+  .masthead::after{right:0}
+  .mast-top{
+    display:flex;justify-content:space-between;gap:1rem;
+    font-family:"Oswald",sans-serif;font-weight:600;font-size:.72rem;
+    letter-spacing:.18em;text-transform:uppercase;
+    border-bottom:3px solid var(--black);padding-bottom:.5rem;margin-bottom:.7rem;
+    position:relative;z-index:1;
+  }
+  .masthead h1{
+    font-family:"Anton",sans-serif;
+    font-size:clamp(2.9rem,9.5vw,7.2rem);
+    line-height:.92;text-transform:uppercase;
+    position:relative;z-index:1;
+    text-shadow:5px 5px 0 var(--red);
+  }
+  .masthead h1 .gaz{color:var(--red);text-shadow:5px 5px 0 var(--black)}
+  .mast-sub{
+    margin-top:.75rem;position:relative;z-index:1;
+    font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.14em;
+    text-transform:uppercase;font-size:clamp(.68rem,2vw,.88rem);
+  }
+  .mast-sub b{background:var(--black);color:var(--yellow);padding:.1rem .5rem}
+
+  /* ============ SECTION JUMP CHIPS ============ */
+  .jump{
+    display:flex;gap:.5rem;flex-wrap:wrap;
+    padding:.8rem 1.2rem;border-bottom:4px solid var(--black);background:var(--paper-dim);
+  }
+  .jump a{
+    font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+    font-size:.72rem;text-decoration:none;
+    border:3px solid var(--black);padding:.3rem .65rem;background:#fff;
+    box-shadow:3px 3px 0 var(--black);
+  }
+  .jump a:hover{background:var(--yellow)}
+
+  /* ============ GENERIC BLOCKS ============ */
+  .pad{padding:1.4rem 1.2rem}
+  .kicker{
+    display:inline-block;background:var(--red);color:#fff;
+    font-family:"Oswald",sans-serif;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    font-size:.78rem;padding:.28rem .7rem;transform:rotate(-1.2deg);
+    box-shadow:3px 3px 0 var(--black);
+  }
+  .stamp{
+    display:inline-block;font-family:"Oswald",sans-serif;font-weight:700;text-transform:uppercase;
+    letter-spacing:.14em;color:var(--red);
+    border:4px solid var(--red);border-radius:6px;
+    padding:.3rem .8rem;transform:rotate(-7deg);
+    background:rgba(255,253,242,.85);
+  }
+  .sec-head{
+    display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+    border-top:6px solid var(--black);border-bottom:3px solid var(--black);
+    padding:.65rem 0 .55rem;margin-bottom:1.1rem;
+  }
+  .sec-head h2{
+    font-family:"Anton",sans-serif;text-transform:uppercase;
+    font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1;
+  }
+  .sec-head .sec-note{font-family:"Oswald",sans-serif;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:#555}
+  section.block{padding:1.4rem 1.2rem;border-bottom:6px solid var(--black)}
+  section.block .sec-head{border-top:none;padding-top:0}
+
+  /* ============ HERO / LEAD ============ */
+  .hero{padding:1.5rem 1.2rem 1.2rem;border-bottom:6px solid var(--black)}
+  .hero h2{
+    font-family:"Anton",sans-serif;text-transform:uppercase;
+    font-size:clamp(2.4rem,7.4vw,5.2rem);line-height:.95;
+    margin:.9rem 0 .6rem;
+  }
+  .hero h2 .dead{background:var(--red);color:#fff;padding:0 .18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .hero-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1.4rem;margin-top:1.3rem;align-items:start}
+  .hero-photo{position:relative}
+  .hero-photo img{
+    width:100%;border:4px solid var(--black);box-shadow:var(--shadow);
+    filter:contrast(1.05) saturate(1.05);
+  }
+  .hero-photo img.headshot{
+    height:340px;object-fit:contain;object-position:top center;
+    background:var(--yellow);
+  }
+  .hero-photo .stamp{position:absolute;top:14px;right:10px;font-size:clamp(1rem,2.6vw,1.5rem)}
+  .hero-photo figcaption{
+    font-family:"Oswald",sans-serif;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;
+    margin-top:.85rem;color:#444;
+  }
+  .hero-copy p{margin-bottom:.9rem;font-size:1.05rem}
+  .hero-copy p:first-of-type::first-letter{
+    font-family:"Anton",sans-serif;font-size:3.1em;float:left;line-height:.82;
+    padding:.06em .12em 0 0;color:var(--red);
+  }
+  .byline{
+    display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;align-items:center;
+    border-top:3px solid var(--black);border-bottom:3px solid var(--black);
+    padding:.5rem 0;margin-top:1.2rem;
+    font-family:"Oswald",sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .byline b{color:var(--red-dark)}
+
+  /* ============ MUGSHOT LINEUP ============ */
+  .mugrow{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.4rem}
+  .mugrow.c2{grid-template-columns:repeat(2,1fr)}
+  .mug{border:4px solid var(--black);background:#fff;box-shadow:var(--shadow-sm);position:relative;margin:0}
+  .mug .mugshot{background:var(--yellow);border-bottom:4px solid var(--black);overflow:hidden}
+  .mug .mugshot img{width:100%;height:190px;object-fit:contain;object-position:top center;background:var(--paper-dim)}
+  .mug figcaption{padding:.55rem .7rem .65rem}
+  .mug figcaption b{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:1.05rem;display:block;line-height:1.1}
+  .mug figcaption span{font-family:"Oswald",sans-serif;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#555;display:block;margin-top:.2rem}
+  .mug .stamp{position:absolute;top:10px;right:8px;font-size:.8rem;padding:.15rem .5rem;border-width:3px}
+
+  /* ============ FRONT-PAGE BRIEFS / NUMBER BOXES ============ */
+  .briefs-head{
+    font-family:"Oswald",sans-serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    font-size:.8rem;margin:1.5rem 0 .7rem;
+  }
+  .numgrid{display:grid;gap:.9rem}
+  .numgrid.c3{grid-template-columns:repeat(3,1fr)}
+  .numgrid.c4{grid-template-columns:repeat(4,1fr)}
+  .numgrid.c5{grid-template-columns:repeat(5,1fr)}
+  .numbox{border:3px solid var(--black);background:var(--yellow);padding:.7rem .8rem;box-shadow:var(--shadow-sm)}
+  .numbox.black{background:var(--black);color:#fff}
+  .numbox.white{background:#fff}
+  .numbox .big{font-family:"Anton",sans-serif;font-size:2rem;line-height:1}
+  .numbox.black .big{color:var(--yellow)}
+  .numbox .lbl{font-family:"Oswald",sans-serif;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;margin-top:.3rem}
+  .numbox .sub{font-size:.8rem;margin-top:.25rem;line-height:1.35}
+  .numbox.black .sub{color:#ccc}
+
+  /* ============ SCORE BUGS ============ */
+  .scores{background:var(--black);color:#fff;padding:1.1rem 1.2rem 1.3rem;border-bottom:6px solid var(--red)}
+  .scores-head{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem}
+  .scores-head h2{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:clamp(1.5rem,4vw,2.2rem);color:var(--yellow)}
+  .scores-head p{font-family:"Oswald",sans-serif;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#bbb}
+  .score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
+  .bug{
+    background:var(--paper);color:var(--ink);border:3px solid var(--yellow);
+    box-shadow:5px 5px 0 var(--red);padding:.7rem .8rem .65rem;
+  }
+  .bug .tagline{
+    font-family:"Oswald",sans-serif;font-weight:700;font-size:.68rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--red-dark);margin-bottom:.5rem;
+  }
+  .bug .row{display:flex;align-items:center;gap:.55rem;padding:.22rem 0}
+  .bug .row img,.bug .row .init{
+    width:30px;height:30px;flex:0 0 auto;border:2px solid var(--black);object-fit:cover;background:var(--paper-dim);
+  }
+  .bug .row .init{display:flex;align-items:center;justify-content:center;font-family:"Anton",sans-serif;font-size:.95rem;background:var(--yellow)}
+  .bug .row .team{font-weight:700;font-size:.92rem;line-height:1.15;flex:1 1 auto}
+  .bug .row .pts{font-family:"Anton",sans-serif;font-size:1.25rem;min-width:3.2ch;text-align:right}
+  .bug .row.loser{opacity:.62}
+  .bug .row.loser .pts{color:#555}
+  .bug .blurb{font-size:.85rem;line-height:1.35;border-top:2px dashed #999;margin-top:.5rem;padding-top:.45rem}
+  .bug .blurb b{font-family:"Oswald",sans-serif;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red-dark)}
+
+  /* ============ STANDINGS ============ */
+  .table-wrap{border:4px solid var(--black);box-shadow:var(--shadow-sm);background:#fff;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  caption{
+    text-align:left;background:var(--black);color:var(--yellow);
+    font-family:"Anton",sans-serif;text-transform:uppercase;font-size:1.25rem;
+    padding:.55rem .9rem;
+  }
+  th{
+    font-family:"Oswald",sans-serif;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+    text-align:left;padding:.45rem .7rem;border-bottom:3px solid var(--black);background:var(--paper-dim);
+  }
+  td{padding:.42rem .7rem;border-bottom:1px solid #e4ddc4;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.team{font-weight:700}
+  td.team img{width:24px;height:24px;object-fit:cover;border:2px solid var(--black);display:inline-block;vertical-align:-7px;margin-right:.45rem}
+  td.team .init{
+    width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;vertical-align:-7px;margin-right:.45rem;
+    border:2px solid var(--black);background:var(--yellow);font-family:"Anton",sans-serif;font-size:.8rem;
+  }
+  .up{color:#0a7d1e;font-weight:800}
+  .down{color:var(--red);font-weight:800}
+  tr.top td{background:#fff7cc}
+
+  /* ============ HONOR ROLL / COLD CUTS ============ */
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+  .panel{border:4px solid var(--black);box-shadow:var(--shadow-sm);background:#fff}
+  .panel-head{
+    padding:.6rem .9rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+    border-bottom:4px solid var(--black);
+  }
+  .panel-head h3{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:1.45rem;line-height:1}
+  .panel.honor .panel-head{background:var(--yellow)}
+  .panel.cold .panel-head{background:var(--black);color:#fff}
+  .panel.cold .panel-head h3{color:var(--yellow)}
+  .panel-head .stamp{font-size:.68rem;border-width:3px;padding:.15rem .5rem}
+  .panel ol{list-style:none}
+  .panel li{
+    display:flex;gap:.8rem;align-items:center;padding:.6rem .9rem;
+    border-bottom:2px solid #e4ddc4;
+  }
+  .panel li:last-child{border-bottom:none}
+  .panel .rank{font-family:"Anton",sans-serif;font-size:1.3rem;color:var(--red);min-width:1.4ch}
+  .panel.cold .rank{color:var(--black)}
+  .panel .who{flex:1 1 auto;min-width:0}
+  .panel .who b{font-size:1rem}
+  .panel .who small{display:block;color:#555;font-size:.8rem;line-height:1.35}
+  .panel .score{font-family:"Anton",sans-serif;font-size:1.5rem}
+  .panel.cold .score{color:var(--red)}
+  .panel .face{
+    width:58px;height:58px;flex:0 0 auto;object-fit:contain;object-position:top center;
+    border:3px solid var(--black);background:var(--paper-dim);
+    box-shadow:3px 3px 0 var(--black);
+  }
+  .panel .face.txt{
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Anton",sans-serif;font-size:1.05rem;color:var(--black);
+  }
+  .panel.cold .face{filter:grayscale(.55) contrast(1.06)}
+
+  /* ============ GAME STORIES ============ */
+  .stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem}
+  .story{border:4px solid var(--black);box-shadow:var(--shadow-sm);background:#fff;padding:1rem 1.05rem 1.1rem}
+  .story .tag{
+    display:inline-block;background:var(--black);color:var(--yellow);
+    font-family:"Oswald",sans-serif;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    font-size:.68rem;padding:.22rem .6rem;box-shadow:3px 3px 0 var(--red);
+  }
+  .story h3{
+    font-family:"Anton",sans-serif;text-transform:uppercase;
+    font-size:clamp(1.45rem,2.6vw,2rem);line-height:1;margin:.6rem 0 .45rem;
+  }
+  .game-line{
+    font-family:"Oswald",sans-serif;font-weight:700;font-size:.78rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--red-dark);margin-bottom:.7rem;
+  }
+  .match-card{
+    display:flex;align-items:center;gap:.6rem;
+    background:var(--black);color:#fff;padding:.5rem .7rem;margin-bottom:.85rem;
+  }
+  .match-team{display:flex;align-items:center;gap:.5rem;min-width:0;font-family:"Oswald",sans-serif;font-weight:600;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+  .match-team:last-child{margin-left:auto;justify-content:flex-end;text-align:right}
+  .match-team img,.match-team .init{width:30px;height:30px;flex:0 0 auto;border:2px solid var(--yellow);object-fit:cover;background:var(--paper-dim)}
+  .match-team .init{display:flex;align-items:center;justify-content:center;font-family:"Anton",sans-serif;font-size:.9rem;background:var(--yellow);color:var(--black)}
+  .margin-pill{
+    background:var(--red);color:#fff;font-family:"Anton",sans-serif;font-size:.85rem;
+    padding:.2rem .55rem;white-space:nowrap;flex:0 0 auto;
+  }
+  .story-photo{margin:0 0 .85rem}
+  .story-photo img{width:100%;height:190px;object-fit:contain;object-position:top center;border:3px solid var(--black);background:var(--paper-dim)}
+  .story-photo figcaption{
+    font-family:"Oswald",sans-serif;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;
+    margin-top:.5rem;color:#555;line-height:1.45;
+  }
+  .story p{margin-bottom:.8rem;color:#333;font-size:.97rem}
+  .story blockquote{
+    border:3px solid var(--black);background:var(--paper-dim);
+    padding:.75rem .9rem;font-weight:700;font-size:.98rem;line-height:1.45;
+    box-shadow:var(--shadow-sm);margin:.4rem 0 .2rem;
+  }
+  .story blockquote cite{
+    display:block;margin-top:.45rem;font-style:normal;
+    font-family:"Oswald",sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--red-dark);
+  }
+
+  /* ============ FRAUD WATCH ============ */
+  .fraud{
+    background:var(--black);color:#fff;position:relative;overflow:hidden;
+    border-bottom:6px solid var(--red);
+  }
+  .fraud::before{
+    content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
+    background-image:radial-gradient(#fff 1.6px, transparent 1.7px);background-size:12px 12px;
+  }
+  .fraud .pad{position:relative;padding:1.4rem 1.2rem}
+  .fraud h2{
+    font-family:"Anton",sans-serif;text-transform:uppercase;color:var(--yellow);
+    font-size:clamp(2rem,5.6vw,3.4rem);line-height:1;margin:.8rem 0 .4rem;
+  }
+  .fraud .casefile{
+    font-family:"Oswald",sans-serif;letter-spacing:.14em;text-transform:uppercase;
+    font-size:.78rem;color:#ffb3ae;
+  }
+  .fraud-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:1.4rem;margin-top:1rem;align-items:start}
+  .fraud p{margin-bottom:.85rem;color:#f2f2f2}
+  .fraud p b{color:var(--yellow)}
+  .fraud .evidence{
+    border:3px solid var(--yellow);padding:.9rem 1rem;background:#1b1b1b;
+  }
+  .fraud .evidence h3{font-family:"Oswald",sans-serif;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;color:var(--yellow);margin-bottom:.6rem}
+  .fraud .evidence li{
+    list-style:none;font-size:.92rem;padding:.42rem 0;border-bottom:1px dashed #555;
+    display:flex;justify-content:space-between;gap:1rem;
+  }
+  .fraud .evidence li:last-child{border-bottom:none}
+  .fraud .evidence li b{font-family:"Anton",sans-serif;font-weight:400;color:#fff;white-space:nowrap}
+  .fraud .verdict{margin-top:1.1rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+  .fraud .verdict .stamp{font-size:clamp(1.1rem,3vw,1.6rem);background:rgba(0,0,0,.35)}
+  .fraud .verdict p{font-family:"Oswald",sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem;margin:0}
+
+  /* ============ AWARDS ============ */
+  .awards{display:grid;grid-template-columns:repeat(2,1fr);gap:1.1rem;margin-top:1.4rem}
+  .award{border:4px solid var(--black);box-shadow:var(--shadow-sm);background:#fff;padding:0 0 1rem;color:var(--ink)}
+  .award .award-head{padding:.55rem .9rem;border-bottom:4px solid var(--black);background:var(--yellow)}
+  .award:nth-child(2) .award-head{background:var(--black)}
+  .award:nth-child(2) .award-head h3{color:var(--yellow)}
+  .award:nth-child(3) .award-head{background:var(--red)}
+  .award:nth-child(3) .award-head h3{color:#fff}
+  .award:nth-child(4) .award-head{background:var(--paper-dim)}
+  .award h3{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:1.15rem;line-height:1.1;color:var(--ink)}
+  .award>p{padding:.7rem .9rem 0;color:#444;font-size:.92rem}
+  .mini-photo{display:flex;gap:.8rem;align-items:center;padding:.8rem .9rem 0;margin:0}
+  .mini-photo img{
+    width:68px;height:68px;flex:0 0 auto;object-fit:contain;object-position:top center;
+    border:3px solid var(--black);background:var(--paper-dim);box-shadow:3px 3px 0 var(--black);
+  }
+  .mini-photo .txtface{
+    width:68px;height:68px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    border:3px solid var(--black);background:var(--paper-dim);box-shadow:3px 3px 0 var(--black);
+    font-family:"Anton",sans-serif;font-size:1.2rem;
+  }
+  .mini-photo figcaption{font-size:.92rem;line-height:1.4;color:var(--ink)}
+  .mini-photo figcaption small{color:#555}
+
+  /* ============ POWER RANKINGS ============ */
+  .ladder{border:4px solid var(--black);box-shadow:var(--shadow);background:#fff}
+  .ladder .rung{
+    display:flex;align-items:center;gap:.9rem;padding:.55rem .9rem;
+    border-bottom:2px solid #e4ddc4;
+  }
+  .ladder .rung:last-child{border-bottom:none}
+  .ladder .no{
+    font-family:"Anton",sans-serif;font-size:1.55rem;min-width:2.6ch;text-align:center;
+    background:var(--black);color:var(--yellow);padding:.1rem .3rem;flex:0 0 auto;
+  }
+  .ladder .rung:first-child .no{background:var(--red);color:#fff}
+  .ladder .rung img{width:34px;height:34px;object-fit:cover;border:2px solid var(--black);flex:0 0 auto}
+  .ladder .rung .init{
+    width:34px;height:34px;flex:0 0 auto;border:2px solid var(--black);background:var(--yellow);
+    display:flex;align-items:center;justify-content:center;font-family:"Anton",sans-serif;font-size:1rem;
+  }
+  .ladder .who{flex:1 1 auto;min-width:0}
+  .ladder .who b{font-size:1.02rem}
+  .ladder .who small{display:block;color:#444;font-size:.85rem;line-height:1.35}
+
+  /* ============ OBITUARIES ============ */
+  .obits-sec{background:var(--paper-dim)}
+  .obit-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3rem}
+  .obit{
+    background:#fff;border:4px solid var(--black);box-shadow:var(--shadow-sm);
+    padding:1.6rem 1rem 1rem;text-align:center;position:relative;
+    border-radius:170px 170px 6px 6px;
+  }
+  .obit .rip{font-family:"Anton",sans-serif;font-size:1rem;letter-spacing:.35em;color:#777}
+  .obit img.face{
+    width:92px;height:92px;object-fit:contain;object-position:top center;margin:.6rem auto 0;
+    border:3px solid var(--black);border-radius:50%;background:var(--paper-dim);filter:grayscale(1);
+  }
+  .obit .tombstone{
+    width:92px;height:92px;margin:.6rem auto 0;display:grid;place-items:center;
+    border:3px solid var(--black);border-radius:46px 46px 4px 4px;background:var(--paper-dim);
+    font-family:"Anton",sans-serif;font-size:1.5rem;color:#666;
+  }
+  .obit h3{font-family:"Anton",sans-serif;text-transform:uppercase;font-size:1.35rem;line-height:1.1;margin:.55rem 0 .2rem}
+  .obit p{font-size:.88rem;line-height:1.5;margin-top:.45rem;text-align:left}
+  .obit .tag{
+    position:absolute;top:52px;left:-12px;transform:rotate(-8deg);z-index:2;
+    background:var(--black);color:#fff;font-family:"Oswald",sans-serif;font-weight:700;
+    font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;padding:.25rem .6rem;
+    box-shadow:3px 3px 0 var(--red);
+  }
+
+  /* ============ RECORD BOOK ============ */
+  .record-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+  .record{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    border:3px solid var(--black);background:#fff;padding:.75rem .9rem;box-shadow:var(--shadow-sm);
+  }
+  .record b{display:block;font-size:1rem}
+  .record small{display:block;color:#555;font-size:.82rem;line-height:1.35}
+  .record strong{font-family:"Anton",sans-serif;font-size:1.7rem;color:var(--black);white-space:nowrap}
+  .new{
+    display:inline-block;font-style:normal;color:var(--red);
+    font-family:"Oswald",sans-serif;font-weight:700;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+    border:2px solid var(--red);border-radius:4px;padding:.05rem .35rem;transform:rotate(-3deg);vertical-align:2px;margin-left:.3rem;
+  }
+
+  /* ============ TRADES ============ */
+  .trade-list{display:grid;gap:1.4rem}
+  .trade{border:4px solid var(--black);box-shadow:var(--shadow-sm);background:#fff}
+  .trade-date{
+    background:var(--black);color:var(--yellow);
+    font-family:"Oswald",sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+    padding:.5rem .9rem;
+  }
+  .trade-wire{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}
+  .trade-side{padding:1rem}
+  .trade-side:last-child{text-align:right}
+  .trade-team{display:block;margin-bottom:.55rem;color:var(--red-dark);font-family:"Oswald",sans-serif;font-weight:700;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase}
+  .trade-player{display:block;font-weight:800;font-size:clamp(1.02rem,2vw,1.3rem);line-height:1.25}
+  .trade-player small{color:#555;font-family:"Oswald",sans-serif;font-weight:600;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+  .trade-swap{
+    display:grid;place-items:center;min-width:64px;padding:.6rem;
+    background:var(--yellow);border-left:3px solid var(--black);border-right:3px solid var(--black);
+    font-size:1.6rem;font-weight:900;
+  }
+  .trade-verdict{margin:0;padding:.85rem 1rem;border-top:3px solid var(--black);background:var(--paper-dim);color:#333;font-size:.95rem}
+  .trade-verdict b{color:var(--black)}
+
+  /* ============ TRANSACTIONS ============ */
+  .transactions{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+  .transaction{padding:.65rem 0;border-bottom:2px dashed #b9b090;font-size:.95rem;color:#333}
+  .transaction b{
+    display:block;font-family:"Oswald",sans-serif;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;font-size:.85rem;color:var(--black);
+  }
+
+  /* ============ SOURCE NOTE + FOOTER ============ */
+  .source-note{
+    margin:0 1.2rem 1.4rem;padding:.9rem 1rem;
+    border:3px solid var(--black);background:var(--paper-dim);
+    font-size:.82rem;line-height:1.55;color:#444;
+  }
+  .source-note a{color:var(--red-dark);font-weight:600}
+  footer{
+    background:var(--black);color:#ddd;text-align:center;
+    padding:1.6rem 1.2rem 2rem;border-top:6px solid var(--red);
+  }
+  footer .fname{font-family:"Anton",sans-serif;color:var(--yellow);font-size:1.8rem;text-transform:uppercase}
+  footer p{font-size:.85rem;max-width:60ch;margin:.5rem auto 0;line-height:1.55}
+  footer .fine{font-family:"Oswald",sans-serif;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#888;margin-top:1rem}
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:1000px){
+    .numgrid.c5{grid-template-columns:repeat(3,1fr)}
+    .obit-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:900px){
+    .score-grid{grid-template-columns:repeat(2,1fr)}
+    .hero-grid,.fraud-grid,.duo,.stories{grid-template-columns:1fr}
+    .numgrid.c4{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:650px){
+    .score-grid,.awards,.record-grid,.transactions{grid-template-columns:1fr}
+    .numgrid.c3,.numgrid.c5{grid-template-columns:1fr 1fr}
+    .mugrow{grid-template-columns:1fr}
+    .mug .mugshot img{height:230px}
+    .mast-top span:nth-child(2){display:none}
+    .sheet{border-left:none;border-right:none;box-shadow:none}
+    .hero-photo .stamp{top:8px;right:6px}
+    .standings thead{display:none}
+    .standings,.standings tbody,.standings tr,.standings td{display:block;width:100%}
+    .standings tr{position:relative;padding:.55rem .4rem;border-bottom:2px solid #e4ddc4}
+    .standings td{padding:.18rem .4rem;border:0;text-align:left!important}
+    .standings td:before{content:attr(data-label);display:inline-block;width:64px;color:#777;font-family:"Oswald",sans-serif;font-weight:700;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase}
+    .standings td:nth-child(1){position:absolute;left:.4rem;top:.6rem;width:30px;font-family:"Anton",sans-serif;font-size:1.15rem}
+    .standings td:nth-child(1):before{display:none}
+    .standings td:nth-child(n+2){margin-left:36px;width:calc(100% - 36px)}
+    .trade-wire{grid-template-columns:1fr}
+    .trade-side,.trade-side:last-child{text-align:left}
+    .trade-swap{min-width:0;border-left:none;border-right:none;border-top:3px solid var(--black);border-bottom:3px solid var(--black);padding:.3rem;line-height:1}
+    .match-team span.lbl{display:none}
+  }
+  @media (max-width:420px){
+    .obit-grid{grid-template-columns:1fr 1fr;gap:.8rem}
+    .numgrid.c3,.numgrid.c5{grid-template-columns:1fr}
+  }
+</style>
+</head><body>
+<div class="ticker" aria-label="League headlines ticker"><div class="ticker-tag"><span class="dot"></span> Breaking</div><div class="ticker-track"><div class="ticker-move" aria-hidden="false"><span><b>Jahmyr Gibbs:</b> 45.7 — a new league record, in a 20.36-point loss</span><span><b>The Pirates</b> hang 152.64 — the week's high score, an eighth-biggest blowout ever</span><span><b>Honk Dawgs</b> take first place alone at 9–3 — Fraud Watch file still open</span><span><b>lexxyfour:</b> six straight losses — a new league record</span><span><b>Chuba Hubbard:</b> 42.0 points for dellnuts</span><span><b>Correction:</b> four Week 11 waivers the last paper missed</span></div><div class="ticker-move" aria-hidden="true"><span><b>Jahmyr Gibbs:</b> 45.7 — a new league record, in a 20.36-point loss</span><span><b>The Pirates</b> hang 152.64 — the week's high score, an eighth-biggest blowout ever</span><span><b>Honk Dawgs</b> take first place alone at 9–3 — Fraud Watch file still open</span><span><b>lexxyfour:</b> six straight losses — a new league record</span><span><b>Chuba Hubbard:</b> 42.0 points for dellnuts</span><span><b>Correction:</b> four Week 11 waivers the last paper missed</span></div></div></div>
+<nav class="weeknav" aria-label="Editions"><span class="brand">BBG</span><a href="../">Home</a><span class="current" aria-current="page">Week 12</span><a href="../week-11/">Week 11</a><a href="../week-10/">Week 10</a><a href="../week-9/">Week 9</a><a href="../week-8/">Week 8</a><a href="../week-7/">Week 7</a><a href="../week-6/">Week 6</a><a href="../week-5/">Week 5</a><a href="../week-4/">Week 4</a><a href="../week-3/">Week 3</a><a href="../week-2/">Week 2</a><a href="../week-1/">Week 1</a><span class="est">Est. 2026 · Big Ballers League</span></nav>
+<div class="sheet">
+<header class="masthead"><div class="mast-top"><span>Big Ballers · Vol. XII</span><span>All the trash talk that's fit to print</span><span>December 1, 2026</span></div><h1>The Big Ballers <span class="gaz">Gazette</span></h1><p class="mast-sub">Week 12 Edition · <b>December 1, 2026</b> · Gibbs sets the record and loses, the Pirates hang 152.64, and Honk takes first alone</p></header>
+<nav class="jump" aria-label="Jump to section"><a href="#this-week">This Week</a><a href="#standings">Standings</a><a href="#numbers">Numbers</a><a href="#rolls">Honor Roll</a><a href="#stories">Game Stories</a><a href="#awards">Awards</a><a href="#power">Power Rankings</a><a href="#trades">Trades</a><a href="#transactions">Transactions</a></nav>
+<section class="hero" aria-labelledby="lead-title"><span class="kicker">The week, in one breath</span><h2 id="lead-title">45.7 points — and Romo <span class="dead">still lost</span></h2><div class="hero-grid"><figure class="hero-photo"><img class="headshot" src="https://sleepercdn.com/content/nfl/players/9221.jpg" alt="Jahmyr Gibbs" /><span class="stamp" aria-hidden="true">45.7 · New league record</span><figcaption>Jahmyr Gibbs: 45.7 points — a new league record for an individual starter score, 36.8% of Romo's total, in a 20.36-point loss to the Kings.</figcaption></figure><div class="hero-copy"><p>Jahmyr Gibbs scored 45.7 for Romo's Rum Runner — a new league record, breaking Christian McCaffrey's 44.3 — and Romo's still lost, 144.60–124.24 to the Kings of New York, because Gibbs and Rhamondre Stevenson (40.0) combined for 85.7 while Josh Allen scored 5.54 and Tee Higgins scored 0.0. The Pirates posted the week's high score, 152.64, in a 58.80-point rout of Steven diggs, with 53.2 more points left on their bench.</p><p>Honk Dawgs beat lexxyfour 105.24–89.56 to take sole possession of first place at 9–3, and lexxyfour's sixth straight loss is a new league record. Everybody Hurts posted its season high, 145.90, to beat Mommas, J9hunna's 65.02 is its lowest score of the season, and no bench swap in the league flips any Week 12 game — the closest came 1.88 points short.</p></div></div>
+<div class="mugrow c2" aria-label="Faces of Week 12"><figure class="mug"><div class="mugshot"><img src="https://sleepercdn.com/content/nfl/players/7594.jpg" alt="Chuba Hubbard" loading="lazy" /></div><span class="stamp" aria-hidden="true">42.0 pts</span><figcaption><b>Chuba Hubbard</b><span>The week's second-best starter score — 38.1% of dellnuts' total, in a win.</span></figcaption></figure><figure class="mug"><div class="mugshot"><img src="https://sleepercdn.com/content/nfl/players/7525.jpg" alt="DeVonta Smith" loading="lazy" /></div><span class="stamp" aria-hidden="true">37.5 pts</span><figcaption><b>DeVonta Smith</b><span>200 receiving yards and 37.5 points in the Kings' record-wasting win over Romo's.</span></figcaption></figure></div>
+<p class="briefs-head">Front-page briefs</p><div class="numgrid c4"><div class="numbox"><div class="big">45.7</div><div class="lbl">Gibbs' new record — in a 20.36-point loss</div></div><div class="numbox black"><div class="big">152.64</div><div class="lbl">Pirates' score — the week's high, in a 58.80 rout</div></div><div class="numbox white"><div class="big">6</div><div class="lbl">lexxyfour's straight losses — a new league record</div></div><div class="numbox black"><div class="big">9–3</div><div class="lbl">Honk Dawgs, alone in first — Fraud Watch file still open</div></div></div>
+<div class="byline"><span>By <b>The Gazette Staff</b></span><span>Scores final via Sleeper</span><span>Week 12 · December 1, 2026</span></div></section>
+<section class="scores" id="this-week" aria-label="Week 12 final scores"><div class="scores-head"><h2>This Week</h2><p>Six results, sorted from public demolition to private heartbreak.</p></div><div class="score-grid"><article class="bug"><p class="tagline">★ The Rout</p><div class="row"><img src="https://sleepercdn.com/avatars/thumbs/aff956b40e753ac3a34c1666a0317c0f" alt="" loading="lazy" /><span class="team">Pirates of the CaribBijan</span><span class="pts">152.64</span></div><div class="row loser"><img src="https://sleepercdn.com/avatars/thumbs/e90aed2aba90dbe5876069c847c53140" alt="" loading="lazy" /><span class="team">Steven diggs</span><span class="pts">93.84</span></div><p class="blurb">The eighth-biggest blowout ever — with 53.2 points left on the bench <b>· Margin: 58.80</b></p></article><article class="bug"><p class="tagline">★ The Two-Man Team</p><div class="row"><img src="https://sleepercdn.com/avatars/thumbs/d5b6030ac7cd0eac80fc6b3c3db51dc9" alt="" loading="lazy" /><span class="team">dellnuts</span><span class="pts">110.32</span></div><div class="row loser"><img src="https://sleepercdn.com/avatars/thumbs/d4a03531145c5cdb23e22c656387563e" alt="" loading="lazy" /><span class="team">J9hunna</span><span class="pts">65.02</span></div><p class="blurb">Hubbard&#x27;s 42.0 and Irving&#x27;s 28.7; J9hunna posts its season low <b>· Margin: 45.30</b></p></article><article class="bug"><p class="tagline">★ The Season High</p><div class="row"><img src="https://sleepercdn.com/avatars/thumbs/99781a4b12fd951955fea05b0291a075" alt="" loading="lazy" /><span class="team">Everybody Hurts</span><span class="pts">145.90</span></div><div class="row loser"><img src="https://sleepercdn.com/avatars/thumbs/f83a35ae0f625059b76b3e5928419648" alt="" loading="lazy" /><span class="team">Mommas Home &lt;3</span><span class="pts">123.72</span></div><p class="blurb">Taylor&#x27;s 31.4 and Watson&#x27;s debut 17.4; Javonte&#x27;s 31.8 wasted <b>· Margin: 22.18</b></p></article><article class="bug"><p class="tagline">★ The Record, Wasted</p><div class="row"><img src="https://sleepercdn.com/avatars/thumbs/c12601cf30a650043caee0a7e3fd4715" alt="" loading="lazy" /><span class="team">Kings of New York</span><span class="pts">144.60</span></div><div class="row loser"><img src="https://sleepercdn.com/avatars/thumbs/a21e41ef50beb7d2f859ce1b9361ad7d" alt="" loading="lazy" /><span class="team">Romo&#x27;s Rum Runner</span><span class="pts">124.24</span></div><p class="blurb">Gibbs&#x27; record 45.7 — in a loss. Allen scores 5.54 <b>· Margin: 20.36</b></p></article><article class="bug"><p class="tagline">★ First Place, Unconvincing</p><div class="row"><img src="https://sleepercdn.com/avatars/thumbs/15d7cf259bc30eab8f6120f45f652fb6" alt="" loading="lazy" /><span class="team">Honk Dawgs</span><span class="pts">105.24</span></div><div class="row loser"><img src="https://sleepercdn.com/avatars/thumbs/502f185900e75c08f17960b92340c8af" alt="" loading="lazy" /><span class="team">lexxyfour</span><span class="pts">89.56</span></div><p class="blurb">Honk takes first alone; lexxyfour&#x27;s skid hits a record six <b>· Margin: 15.68</b></p></article><article class="bug"><p class="tagline">★ Five Straight</p><div class="row"><img src="https://sleepercdn.com/avatars/thumbs/0d44955c20585eee6626f4ec3ee21e80" alt="" loading="lazy" /><span class="team">The CMC</span><span class="pts">120.44</span></div><div class="row loser"><img src="https://sleepercdn.com/avatars/thumbs/6eb96987529c24469e27ec93d90b5153" alt="" loading="lazy" /><span class="team">lotes</span><span class="pts">107.46</span></div><p class="blurb">Dak&#x27;s 26.54 wins the closest game; Loveland scores -1.0 <b>· Margin: 12.98</b></p></article></div></section>
+<section class="block" id="standings"><div class="sec-head"><h2>Standings</h2><span class="sec-note">After Week 12. Honk alone in first, four teams tied at 8–4, and the points leader in second.</span></div><div class="table-wrap"><table class="standings"><caption>League Standings · After Week 12</caption><thead><tr><th>#</th><th>Team</th><th class="num">W–L</th><th class="num">Pts For</th><th class="num">Pts Agnst</th></tr></thead><tbody><tr class="top"><td data-label="#">1</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/15d7cf259bc30eab8f6120f45f652fb6" alt="Honk Dawgs avatar" loading="lazy" />Honk Dawgs</td><td class="num" data-label="W–L">9–3</td><td class="num" data-label="Pts For">1356.44</td><td class="num" data-label="Pts Agnst">1119.18</td></tr><tr class="top"><td data-label="#">2</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/aff956b40e753ac3a34c1666a0317c0f" alt="Pirates of the CaribBijan avatar" loading="lazy" />Pirates of the CaribBijan</td><td class="num" data-label="W–L">8–4</td><td class="num" data-label="Pts For">1546.02</td><td class="num" data-label="Pts Agnst">1331.78</td></tr><tr class="top"><td data-label="#">3</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/a21e41ef50beb7d2f859ce1b9361ad7d" alt="Romo&#x27;s Rum Runner avatar" loading="lazy" />Romo&#x27;s Rum Runner</td><td class="num" data-label="W–L">8–4</td><td class="num" data-label="Pts For">1495.84</td><td class="num" data-label="Pts Agnst">1262.50</td></tr><tr class="top"><td data-label="#">4</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/f83a35ae0f625059b76b3e5928419648" alt="Mommas Home &lt;3 avatar" loading="lazy" />Mommas Home &lt;3</td><td class="num" data-label="W–L">8–4</td><td class="num" data-label="Pts For">1436.54</td><td class="num" data-label="Pts Agnst">1315.18</td></tr><tr class="top"><td data-label="#">5</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/0d44955c20585eee6626f4ec3ee21e80" alt="The CMC avatar" loading="lazy" />The CMC</td><td class="num" data-label="W–L">8–4</td><td class="num" data-label="Pts For">1391.16</td><td class="num" data-label="Pts Agnst">1333.12</td></tr><tr class="top"><td data-label="#">6</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/c12601cf30a650043caee0a7e3fd4715" alt="Kings of New York avatar" loading="lazy" />Kings of New York</td><td class="num" data-label="W–L">7–5</td><td class="num" data-label="Pts For">1380.50</td><td class="num" data-label="Pts Agnst">1238.56</td></tr><tr><td data-label="#">7</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/99781a4b12fd951955fea05b0291a075" alt="Everybody Hurts avatar" loading="lazy" />Everybody Hurts</td><td class="num" data-label="W–L">5–7</td><td class="num" data-label="Pts For">1323.46</td><td class="num" data-label="Pts Agnst">1434.12</td></tr><tr><td data-label="#">8</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/d4a03531145c5cdb23e22c656387563e" alt="J9hunna avatar" loading="lazy" />J9hunna</td><td class="num" data-label="W–L">5–7</td><td class="num" data-label="Pts For">1265.18</td><td class="num" data-label="Pts Agnst">1471.16</td></tr><tr><td data-label="#">9</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/6eb96987529c24469e27ec93d90b5153" alt="lotes avatar" loading="lazy" />lotes</td><td class="num" data-label="W–L">5–7</td><td class="num" data-label="Pts For">1182.48</td><td class="num" data-label="Pts Agnst">1292.50</td></tr><tr><td data-label="#">10</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/d5b6030ac7cd0eac80fc6b3c3db51dc9" alt="dellnuts avatar" loading="lazy" />dellnuts</td><td class="num" data-label="W–L">4–8</td><td class="num" data-label="Pts For">1224.54</td><td class="num" data-label="Pts Agnst">1265.34</td></tr><tr><td data-label="#">11</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/e90aed2aba90dbe5876069c847c53140" alt="Steven diggs avatar" loading="lazy" />Steven diggs</td><td class="num" data-label="W–L">3–9</td><td class="num" data-label="Pts For">1235.94</td><td class="num" data-label="Pts Agnst">1589.06</td></tr><tr><td data-label="#">12</td><td class="team" data-label="Team"><img src="https://sleepercdn.com/avatars/thumbs/502f185900e75c08f17960b92340c8af" alt="lexxyfour avatar" loading="lazy" />lexxyfour</td><td class="num" data-label="W–L">2–10</td><td class="num" data-label="Pts For">1229.62</td><td class="num" data-label="Pts Agnst">1415.22</td></tr></tbody></table></div></section>
+<section class="block" id="numbers"><div class="sec-head"><h2>The Week in Numbers</h2><span class="sec-note">Five numbers. Very little mercy.</span></div><div class="numgrid c5"><div class="numbox"><div class="big">152.64</div><div class="lbl">High score · Pirates of the CaribBijan</div></div><div class="numbox black"><div class="big">65.02</div><div class="lbl">Low score · J9hunna (its season low)</div></div><div class="numbox white"><div class="big">58.80</div><div class="lbl">Biggest blowout · Pirates over Steven diggs — the eighth-biggest ever</div></div><div class="numbox"><div class="big">12.98</div><div class="lbl">Closest · The CMC over lotes — no game decided by fewer than 12</div></div><div class="numbox black"><div class="big">45.7</div><div class="lbl">Top player · Jahmyr Gibbs — a new league record, in a loss</div></div></div></section>
+<section class="block" id="rolls"><div class="sec-head"><h2>Honor Roll &amp; Cold Cuts</h2><span class="sec-note">The five highest starters and the five lowest-scoring starters of the week.</span></div><div class="duo"><article class="panel honor"><div class="panel-head"><h3>Honor Roll</h3></div><ol><li><span class="rank">1</span><img class="face" src="https://sleepercdn.com/content/nfl/players/9221.jpg" alt="Jahmyr Gibbs" /><span class="who"><b>Jahmyr Gibbs · RB</b><small>Romo&#x27;s Rum Runner — a new league record, in a loss</small></span><span class="score">45.7</span></li><li><span class="rank">2</span><img class="face" src="https://sleepercdn.com/content/nfl/players/7594.jpg" alt="Chuba Hubbard" /><span class="who"><b>Chuba Hubbard · RB</b><small>dellnuts — 38.1% of his team&#x27;s total, in a win</small></span><span class="score">42.0</span></li><li><span class="rank">3</span><img class="face" src="https://sleepercdn.com/content/nfl/players/7611.jpg" alt="Rhamondre Stevenson" /><span class="who"><b>Rhamondre Stevenson · RB</b><small>Romo&#x27;s Rum Runner — 40.0, and it still wasn&#x27;t enough</small></span><span class="score">40.0</span></li><li><span class="rank">4</span><img class="face" src="https://sleepercdn.com/content/nfl/players/7525.jpg" alt="DeVonta Smith" /><span class="who"><b>DeVonta Smith · WR</b><small>Kings of New York — 200 receiving yards, up from 6.6</small></span><span class="score">37.5</span></li><li><span class="rank">5</span><img class="face" src="https://sleepercdn.com/content/nfl/players/7588.jpg" alt="Javonte Williams" /><span class="who"><b>Javonte Williams · RB</b><small>Mommas Home &lt;3 — 31.8 in a losing effort</small></span><span class="score">31.8</span></li></ol></article><article class="panel cold"><div class="panel-head"><h3>The Cold Cuts</h3><span class="stamp" aria-hidden="true">Cooked</span></div><ol><li><span class="rank">1</span><img class="face" src="https://sleepercdn.com/content/nfl/players/12517.jpg" alt="Colston Loveland" /><span class="who"><b>Colston Loveland · TE</b><small>lotes — -1.0, the week&#x27;s only negative starter score</small></span><span class="score">-1.0</span></li><li><span class="rank">2</span><img class="face" src="https://sleepercdn.com/content/nfl/players/11604.jpg" alt="Brock Bowers" /><span class="who"><b>Brock Bowers · TE</b><small>Honk Dawgs — 0.0 for the second straight week</small></span><span class="score">0.0</span></li><li><span class="rank">3</span><img class="face" src="https://sleepercdn.com/content/nfl/players/6801.jpg" alt="Tee Higgins" /><span class="who"><b>Tee Higgins · WR</b><small>Romo&#x27;s Rum Runner — 0.0 in the record-wasting loss</small></span><span class="score">0.0</span></li><li><span class="rank">4</span><img class="face" src="https://sleepercdn.com/content/nfl/players/7600.jpg" alt="Pat Freiermuth" /><span class="who"><b>Pat Freiermuth · TE</b><small>Mommas Home &lt;3 — 0.6 in a 22.18-point loss</small></span><span class="score">0.6</span></li><li><span class="rank">5</span><img class="face" src="https://sleepercdn.com/content/nfl/players/4866.jpg" alt="Saquon Barkley" /><span class="who"><b>Saquon Barkley · RB</b><small>dellnuts — 0.7 in a 45.30-point win</small></span><span class="score">0.7</span></li></ol></article></div></section>
+<section class="block" id="stories"><div class="sec-head"><h2>Game Stories</h2><span class="sec-note">Every matchup gets a case file, a culprit and one completely imagined quote.</span></div><div class="stories"><article class="story"><span class="tag">The Rout</span><h3>152.64 points, and the bench never even got a vote</h3><p class="game-line">Pirates of the CaribBijan def. Steven diggs | 152.64 – 93.84</p><div class="match-card"><span class="match-team"><img src="https://sleepercdn.com/avatars/thumbs/aff956b40e753ac3a34c1666a0317c0f" alt="Pirates of the CaribBijan avatar" loading="lazy" /><span class="lbl">Pirates · 8–4</span></span><b class="margin-pill">BY 58.80</b><span class="match-team"><span class="lbl">Steven · 3–9</span><img src="https://sleepercdn.com/avatars/thumbs/e90aed2aba90dbe5876069c847c53140" alt="Steven diggs avatar" loading="lazy" /></span></div><figure class="story-photo"><img src="https://sleepercdn.com/content/nfl/players/9509.jpg" alt="Bijan Robinson" loading="lazy" /><figcaption>Bijan Robinson&#x27;s 25.3 led the Pirates a week after a 0.0 on the bench — in a 58.80-point rout.</figcaption></figure><p>The week&#x27;s high score and the eighth-biggest blowout in league history. The Pirates beat Steven diggs 152.64–93.84 with balance — Bijan Robinson (25.3) and Jaxon Smith-Njigba (23.3), both 0.0 on the bench in Week 11, led the way with C.J. Stroud&#x27;s 24.54 — and they did it while starting a 0.0 defense and leaving Pittsburgh&#x27;s 28.0 and Jalen Coker&#x27;s 25.2 on the bench. Josh Cameron, added Thursday, started and scored 8.3.</p><p>The Pirates have won three straight and still lead the league in points for (1,546.02). Steven diggs got 19.5 from Zay Flowers, but DJ Moore fell from 19.1 to 2.5, and 93.84 was never going to be enough. Steven diggs falls to 3–9 and its 1,589.06 points against is the league-high.</p><blockquote>“We left fifty-three points on the bench and won by fifty-eight. I&#x27;m not apologizing for either number.”<cite>Imagined postgame quote · Pirates of the CaribBijan</cite></blockquote></article><article class="story"><span class="tag">The Two-Man Team</span><h3>Two running backs did almost everything</h3><p class="game-line">dellnuts def. J9hunna | 110.32 – 65.02</p><div class="match-card"><span class="match-team"><img src="https://sleepercdn.com/avatars/thumbs/d5b6030ac7cd0eac80fc6b3c3db51dc9" alt="dellnuts avatar" loading="lazy" /><span class="lbl">dellnuts · 4–8</span></span><b class="margin-pill">BY 45.30</b><span class="match-team"><span class="lbl">J9hunna · 5–7</span><img src="https://sleepercdn.com/avatars/thumbs/d4a03531145c5cdb23e22c656387563e" alt="J9hunna avatar" loading="lazy" /></span></div><figure class="story-photo"><img src="https://sleepercdn.com/content/nfl/players/7594.jpg" alt="Chuba Hubbard" loading="lazy" /><figcaption>Chuba Hubbard&#x27;s 42.0 was the week&#x27;s second-best starter score — 38.1% of dellnuts&#x27; total.</figcaption></figure><p>Chuba Hubbard (42.0) and Bucky Irving (28.7) combined for 70.7 of dellnuts&#x27; 110.32 — 64.1% of the total — while Saquon Barkley scored 0.7 and Courtland Sutton scored 0.9 and it did not matter. dellnuts has won two straight and climbs to 4–8.</p><p>On the other side, J9hunna&#x27;s 65.02 is its lowest score of the season: Breece Hall fell from 17.5 to 2.3, waiver claim Jack Bech started and scored 0.8, and Jared Goff (16.82), Marvin Harrison Jr. (14.3), Adonai Mitchell (14.0) and Mack Hollins (10.7) all sat on the bench — even the best swap still loses by 31.80. J9hunna has lost three straight and falls to 5–7.</p><blockquote>“Sixty-five points. My bench outscored my starters and I still lost by forty-five. There is no fix for that.”<cite>Imagined postgame quote · J9hunna</cite></blockquote></article><article class="story"><span class="tag">The Season High</span><h3>A season high from the seventh-place team</h3><p class="game-line">Everybody Hurts def. Mommas Home &lt;3 | 145.90 – 123.72</p><div class="match-card"><span class="match-team"><img src="https://sleepercdn.com/avatars/thumbs/99781a4b12fd951955fea05b0291a075" alt="Everybody Hurts avatar" loading="lazy" /><span class="lbl">Hurts · 5–7</span></span><b class="margin-pill">BY 22.18</b><span class="match-team"><span class="lbl">Mommas · 8–4</span><img src="https://sleepercdn.com/avatars/thumbs/f83a35ae0f625059b76b3e5928419648" alt="Mommas Home &lt;3 avatar" loading="lazy" /></span></div><figure class="story-photo"><img src="https://sleepercdn.com/content/nfl/players/6813.jpg" alt="Jonathan Taylor" loading="lazy" /><figcaption>Jonathan Taylor&#x27;s 31.4 — up from 4.7 — powered Everybody Hurts&#x27; season-high 145.90.</figcaption></figure><p>Everybody Hurts beat Mommas 145.90–123.72 behind Jonathan Taylor&#x27;s 31.4 (up from 4.7), Rome Odunze&#x27;s 23.7, and Deshaun Watson&#x27;s 17.4 in his first start after being added Thursday — the wire delivers again, a week after Justin Herbert&#x27;s debut. The combined 269.62 was the week&#x27;s highest-scoring game.</p><p>Mommas got 31.8 from Javonte Williams and still lost by 22.18; Pat Freiermuth scored 0.6, Ashton Jeanty fell from 25.4 to 12.3, and no bench swap on the roster improves the score at all. Mommas has lost two straight and falls to 8–4. Everybody Hurts climbs to 5–7, two wins behind the Kings for the last playoff spot.</p><blockquote>“Thirty-one from Taylor, seventeen from a Thursday add. The wire is my best player and I accept that now.”<cite>Imagined postgame quote · Everybody Hurts</cite></blockquote></article><article class="story"><span class="tag">The Record, Wasted</span><h3>45.7 points, a new record — and Romo still lost</h3><p class="game-line">Kings of New York def. Romo&#x27;s Rum Runner | 144.60 – 124.24</p><div class="match-card"><span class="match-team"><img src="https://sleepercdn.com/avatars/thumbs/c12601cf30a650043caee0a7e3fd4715" alt="Kings of New York avatar" loading="lazy" /><span class="lbl">Kings · 7–5</span></span><b class="margin-pill">BY 20.36</b><span class="match-team"><span class="lbl">Romo&#x27;s · 8–4</span><img src="https://sleepercdn.com/avatars/thumbs/a21e41ef50beb7d2f859ce1b9361ad7d" alt="Romo&#x27;s Rum Runner avatar" loading="lazy" /></span></div><figure class="story-photo"><img src="https://sleepercdn.com/content/nfl/players/9221.jpg" alt="Jahmyr Gibbs" loading="lazy" /><figcaption>Jahmyr Gibbs&#x27; 45.7 broke the league record — and Romo&#x27;s Rum Runner lost by 20.36 anyway.</figcaption></figure><p>The record fell, and the team that set it lost. Jahmyr Gibbs scored 45.7 — a new league record for an individual starter score, breaking Christian McCaffrey&#x27;s 44.3 — and Rhamondre Stevenson added 40.0, and Romo&#x27;s still lost 144.60–124.24 because Josh Allen scored 5.54, Tee Higgins scored 0.0, and waiver claim Xavier Hutchinson started and scored 1.6. Gibbs and Stevenson were 85.7 of Romo&#x27;s 124.24; everyone else combined for 38.54.</p><p>The Kings won it on DeVonta Smith&#x27;s 37.5 (up from 6.6) and D&#x27;Andre Swift&#x27;s 25.7, while Jayden Daniels scored 8.1 with Caleb Williams&#x27; 25.3 on the bench — the wrong quarterback call, and it did not matter. Romo&#x27;s 124.24 is the fifth-highest losing score of the season. Romo&#x27;s has lost two straight; the Kings have won two straight and hold the last playoff spot at 7–5.</p><blockquote>“Forty-five points. A record. And we lost by twenty. I would like the record back, please.”<cite>Imagined postgame quote · Romo&#x27;s Rum Runner</cite></blockquote></article><article class="story"><span class="tag">First Place, Unconvincing</span><h3>First place, and the file stays open</h3><p class="game-line">Honk Dawgs def. lexxyfour | 105.24 – 89.56</p><div class="match-card"><span class="match-team"><img src="https://sleepercdn.com/avatars/thumbs/15d7cf259bc30eab8f6120f45f652fb6" alt="Honk Dawgs avatar" loading="lazy" /><span class="lbl">Honk · 9–3</span></span><b class="margin-pill">BY 15.68</b><span class="match-team"><span class="lbl">lexxy · 2–10</span><img src="https://sleepercdn.com/avatars/thumbs/502f185900e75c08f17960b92340c8af" alt="lexxyfour avatar" loading="lazy" /></span></div><figure class="story-photo"><img src="https://sleepercdn.com/content/nfl/players/6770.jpg" alt="Joe Burrow" loading="lazy" /><figcaption>Joe Burrow&#x27;s 19.14 led Honk Dawgs into sole possession of first — with a defense as the top scorer.</figcaption></figure><p>Honk Dawgs beat lexxyfour 105.24–89.56 to take sole possession of first at 9–3 — behind Washington&#x27;s 20.0, Joe Burrow&#x27;s 19.14 and James Cook&#x27;s 19.0, while Brock Bowers scored 0.0 for the second straight week and Alvin Kamara scored 1.8. For once the quarterback call was right: Mahomes&#x27; 7.16 sat behind Burrow&#x27;s 19.14.</p><p>lexxyfour&#x27;s sixth straight loss is a new league record: Ja&#x27;Marr Chase scored 2.0, Bo Nix scored 3.46, Corey Kiner — added Wednesday — started and scored 2.8 with Kyren Williams&#x27; 14.5 on the bench, and even that swap still loses by 3.98. Chris Rodriguez Jr.&#x27;s 21.8 and Carnell Tate&#x27;s 18.1 were not enough. lexxyfour falls to 2–10. See Fraud Watch.</p><blockquote>“Six straight losses. It&#x27;s a record now. Records are supposed to feel better than this.”<cite>Imagined postgame quote · lexxyfour</cite></blockquote></article><article class="story"><span class="tag">Five Straight</span><h3>The closest game of the week — and still 1.88 short of flipping</h3><p class="game-line">The CMC def. lotes | 120.44 – 107.46</p><div class="match-card"><span class="match-team"><img src="https://sleepercdn.com/avatars/thumbs/0d44955c20585eee6626f4ec3ee21e80" alt="The CMC avatar" loading="lazy" /><span class="lbl">CMC · 8–4</span></span><b class="margin-pill">BY 12.98</b><span class="match-team"><span class="lbl">lotes · 5–7</span><img src="https://sleepercdn.com/avatars/thumbs/6eb96987529c24469e27ec93d90b5153" alt="lotes avatar" loading="lazy" /></span></div><figure class="story-photo"><img src="https://sleepercdn.com/content/nfl/players/3294.jpg" alt="Dak Prescott" loading="lazy" /><figcaption>Dak Prescott&#x27;s 26.54 led The CMC to its fifth straight win, the longest active streak in the league.</figcaption></figure><p>The closest game of the week, and still not close enough to flip. The CMC beat lotes 120.44–107.46 for its fifth straight win — the longest active streak in the league — behind Dak Prescott&#x27;s 26.54 and Minnesota&#x27;s 19.0 (up from 0.0), while Christian McCaffrey&#x27;s 16.6 came a week after his record fell.</p><p>lotes got 27.5 from Blake Corum (0.0 on the bench in Week 11) and 20.16 from Bryce Young, but Colston Loveland scored -1.0 as a starter — the week&#x27;s only negative score — and Dalton Schultz&#x27;s 10.1 sat on the bench; even that swap still loses by 1.88, the closest any losing team came to flipping its game. The CMC climbs to 8–4; lotes falls to 5–7 and its 1,182.48 points for remain the league-low.</p><blockquote>“Minus one. From my tight end. The bench guy had ten and it still wouldn&#x27;t have mattered. Wonderful.”<cite>Imagined postgame quote · lotes</cite></blockquote></article></div></section>
+<section class="fraud" id="awards"><div class="pad"><span class="kicker">Fraud Watch · Case file</span><h2>Honk Dawgs</h2><p class="casefile">9–3, alone in first — and the file stays open. First place has never looked this soft.</p><div class="fraud-grid"><div><p>The record says contender: <b>9–3</b>, alone in first. The points say something else. Honk Dawgs have scored <b>1,356.44</b> points — only the 6th-most in the league, behind all four 8–4 teams and the 7–5 Kings — while their <b>1,119.18</b> points against is still the league-low, by 119.38 over the next-lowest team (Kings, 1,238.56).</p><p>Week 12 was the kind of win the file is built on: 105.24 points, enough to beat a 2–9 team by 15.68, with Brock Bowers scoring 0.0 for the second straight week, Alvin Kamara scoring 1.8, and a defense (Washington, 20.0) as the top scorer. The defense of Honk, for the record: the quarterback call was right (Burrow 19.14 over Mahomes 7.16), James Cook scored 19.0, and 9–3 is 9–3. But the pattern has not changed.</p><div class="verdict"><span class="stamp" aria-hidden="true">File Still Open</span><p>Fraud Watch verdict: first place built on the softest schedule in the league. Every Honk win is evidence and every Honk loss is an exhibit.</p></div></div><div class="evidence"><h3>Evidence Locker</h3><ul><li><span>Record</span><b>9–3</b></li><li><span>Points for · 6th</span><b>1356.44</b></li><li><span>Points against · league-low</span><b>1119.18</b></li><li><span>Week 12 score</span><b>105.24</b></li><li><span>Brock Bowers, Wk 12</span><b>0.0</b></li></ul></div></div>
+<div class="awards"><article class="award"><div class="award-head"><h3>Tony Snell Windsprint Award</h3></div><p>For doing less than nothing while technically appearing.</p><figure class="mini-photo"><img src="https://sleepercdn.com/content/nfl/players/12517.jpg" alt="Colston Loveland" loading="lazy" /><figcaption><b>Colston Loveland</b><br />-1.0 · lotes<br /><small>The week's only negative starter score, in a 12.98-point loss where the bench tight end still would not have flipped it. Bowers, Higgins and Tampa Bay share the disgrace at 0.0.</small></figcaption></figure></article><article class="award"><div class="award-head"><h3>Kyle Pitts Award</h3></div><p>For falling furthest short of the assignment.</p><figure class="mini-photo"><img src="https://sleepercdn.com/content/nfl/players/4984.jpg" alt="Josh Allen" loading="lazy" /><figcaption><b>Josh Allen</b><br />5.54 · Romo's Rum Runner<br /><small>A starting quarterback, in the game his two running backs combined for 85.7 and his team lost by 20.36. Runner-up: Ja'Marr Chase, 2.0.</small></figcaption></figure></article><article class="award"><div class="award-head"><h3>Joe Burrow Heartbreak Award</h3></div><p>For producing in a loss that nobody will remember fondly.</p><figure class="mini-photo"><img src="https://sleepercdn.com/content/nfl/players/9221.jpg" alt="Jahmyr Gibbs" loading="lazy" /><figcaption><b>Jahmyr Gibbs</b><br />45.7 · Romo's Rum Runner, lost 144.60–124.24<br /><small>A new league record — 36.8% of his team's total — in a 20.36-point loss. Runner-up: Javonte Williams, 31.8 in a loss.</small></figcaption></figure></article><article class="award"><div class="award-head"><h3>Atlas Award</h3></div><p>For carrying an entire franchise on one set of shoulders.</p><figure class="mini-photo"><img src="https://sleepercdn.com/content/nfl/players/7594.jpg" alt="Chuba Hubbard" loading="lazy" /><figcaption><b>Chuba Hubbard</b><br />42.0 of dellnuts' 110.32<br /><small>The week's second-best starter score — 38.1% of his team's entire output — in the 45.30-point win. Runner-up: DeVonta Smith, 37.5.</small></figcaption></figure></article></div></div></section>
+<section class="block" id="power"><div class="sec-head"><h2>Power Rankings</h2><span class="sec-note">One through twelve, with no committee hearing scheduled.</span></div><div class="ladder"><div class="rung"><span class="no">1</span><img src="https://sleepercdn.com/avatars/thumbs/aff956b40e753ac3a34c1666a0317c0f" alt="" loading="lazy" /><span class="who"><b>Pirates of the CaribBijan</b><small>8–4, 152.64, three straight wins, still the league&#x27;s most points (1,546.02). The rout had 53.2 more points sitting on the bench.</small></span></div><div class="rung"><span class="no">2</span><img src="https://sleepercdn.com/avatars/thumbs/c12601cf30a650043caee0a7e3fd4715" alt="" loading="lazy" /><span class="who"><b>Kings of New York</b><small>7–5, beat Romo&#x27;s 144.60–124.24 on DeVonta Smith&#x27;s 37.5, with the wrong quarterback started and it did not matter. Two straight wins, last playoff spot.</small></span></div><div class="rung"><span class="no">3</span><img src="https://sleepercdn.com/avatars/thumbs/0d44955c20585eee6626f4ec3ee21e80" alt="" loading="lazy" /><span class="who"><b>The CMC</b><small>8–4, five straight wins — the longest active streak — Dak&#x27;s 26.54. Quietly the hottest team in the league.</small></span></div><div class="rung"><span class="no">4</span><img src="https://sleepercdn.com/avatars/thumbs/15d7cf259bc30eab8f6120f45f652fb6" alt="" loading="lazy" /><span class="who"><b>Honk Dawgs</b><small>9–3, first place, alone. Also 6th in scoring with the league-low 1,119.18 against. See Fraud Watch.</small></span></div><div class="rung"><span class="no">5</span><img src="https://sleepercdn.com/avatars/thumbs/a21e41ef50beb7d2f859ce1b9361ad7d" alt="" loading="lazy" /><span class="who"><b>Romo&#x27;s Rum Runner</b><small>8–4, Gibbs set the record and Romo&#x27;s lost anyway. Two straight losses, Allen&#x27;s 5.54, Higgins&#x27; 0.0.</small></span></div><div class="rung"><span class="no">6</span><img src="https://sleepercdn.com/avatars/thumbs/f83a35ae0f625059b76b3e5928419648" alt="" loading="lazy" /><span class="who"><b>Mommas Home &lt;3</b><small>8–4, 123.72 and a 22.18-point loss, Javonte&#x27;s 31.8 wasted, no bench swap that helps. Two straight losses.</small></span></div><div class="rung"><span class="no">7</span><img src="https://sleepercdn.com/avatars/thumbs/99781a4b12fd951955fea05b0291a075" alt="" loading="lazy" /><span class="who"><b>Everybody Hurts</b><small>5–7, a season-high 145.90, Taylor&#x27;s 31.4, and the wire (Watson&#x27;s 17.4) delivers again. Two wins behind the Kings.</small></span></div><div class="rung"><span class="no">8</span><img src="https://sleepercdn.com/avatars/thumbs/d5b6030ac7cd0eac80fc6b3c3db51dc9" alt="" loading="lazy" /><span class="who"><b>dellnuts</b><small>4–8, Hubbard&#x27;s 42.0 and Irving&#x27;s 28.7 were 64.1% of the total. Two straight wins from a two-man team.</small></span></div><div class="rung"><span class="no">9</span><img src="https://sleepercdn.com/avatars/thumbs/6eb96987529c24469e27ec93d90b5153" alt="" loading="lazy" /><span class="who"><b>lotes</b><small>5–7, Corum&#x27;s 27.5, Young&#x27;s 20.16, Loveland&#x27;s -1.0. The closest flip-that-wasn&#x27;t in the league (1.88 short).</small></span></div><div class="rung"><span class="no">10</span><img src="https://sleepercdn.com/avatars/thumbs/e90aed2aba90dbe5876069c847c53140" alt="" loading="lazy" /><span class="who"><b>Steven diggs</b><small>3–9, 93.84 against the week&#x27;s best team, Moore down to 2.5, and the league-high 1,589.06 points against.</small></span></div><div class="rung"><span class="no">11</span><img src="https://sleepercdn.com/avatars/thumbs/d4a03531145c5cdb23e22c656387563e" alt="" loading="lazy" /><span class="who"><b>J9hunna</b><small>5–7, 65.02, a season low, three straight losses, and four bench players who outscored the starters they sat behind.</small></span></div><div class="rung"><span class="no">12</span><img src="https://sleepercdn.com/avatars/thumbs/502f185900e75c08f17960b92340c8af" alt="" loading="lazy" /><span class="who"><b>lexxyfour</b><small>2–10, six straight losses — a league record. Chase&#x27;s 2.0, Nix&#x27;s 3.46, and the 10th-most points in the league.</small></span></div></div></section>
+<section class="block obits-sec"><div class="sec-head"><h2>Obituaries</h2><span class="sec-note">For the performances that did not make it through Sunday.</span></div><div class="obit-grid"><article class="obit"><span class="tag">Record Broken</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">45.7</div><h3>Christian McCaffrey&#x27;s Individual Record</h3><p>44.3 points, Week 10, a league record. Dead — Jahmyr Gibbs scored 45.7 in Week 12, and lost. Survived by the record book, where the new mark belongs to a team on a two-game losing streak.</p></article><article class="obit"><span class="tag">Record Broken</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">6</div><h3>The Five-Game Losing-Streak Record</h3><p>Five straight losses was the mark. Dead — lexxyfour&#x27;s sixth straight loss (Weeks 7–12) is the new record. Survived by dellnuts, whose five-game skid is now only the second-worst ever.</p></article><article class="obit"><span class="tag">Tie Broken</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">9–3</div><h3>The Three-Way Tie At 8–3</h3><p>Three teams tied at the top after Week 11. Dead — Honk Dawgs sit alone in first at 9–3, and four teams are tied at 8–4. Survived by the points-for column, which now decides almost everything.</p></article><article class="obit"><span class="tag">Correction</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">13</div><h3>The &quot;9 Completed Week 11 Transactions&quot; Claim</h3><p>Nine moves, the Week 11 edition said. Dead — the record now shows 13 (9 free-agent, 4 waiver), after four waiver claims surfaced late. Survived by the correction in the Trades section.</p></article><article class="obit"><span class="tag">Team Effort</span><div class="rip">RIP</div><img class="face" src="https://sleepercdn.com/avatars/thumbs/d4a03531145c5cdb23e22c656387563e" alt="J9hunna team avatar" /><h3>J9hunna&#x27;s Week</h3><p>65.02 points, a season low, in a 45.30-point loss with the bench outscoring the starters. Survived by three straight losses and a 5–7 record.</p></article><article class="obit"><span class="tag">Vanished</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">Josh Allen</div><h3>Josh Allen&#x27;s Week 12</h3><p>5.54 points while his running backs combined for 85.7. Survived by the record his teammate set in the same loss.</p></article><article class="obit"><span class="tag">Negative</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">Loveland</div><h3>Colston Loveland&#x27;s Week 12</h3><p>-1.0 as a starter, the week&#x27;s only negative score, with 10.1 on the bench behind him. Survived by the arithmetic: even the swap still loses by 1.88.</p></article><article class="obit"><span class="tag">Back From Zero</span><div class="rip">RIP</div><div class="tombstone" role="img" aria-label="Tombstone graphic">Pirates</div><h3>Bijan Robinson&#x27;s And Jaxon Smith-Njigba&#x27;s 0.0 Bench Weeks</h3><p>Both benched at 0.0 in Week 11. Dead — both started in Week 12 and scored 25.3 and 23.3 in the rout. Survived by the Pirates&#x27; bench, which still had 53.2 points to spare.</p></article></div></section>
+<section class="block"><div class="sec-head"><h2>Season Record Book</h2><span class="sec-note">Weeks 1–12. Two records fell this week — one in a loss, one in a skid.</span></div><div class="record-grid"><div class="record"><span><b>Highest score</b><small>Pirates of the CaribBijan · Wk 1 — still the mark</small></span><strong>183.7</strong></div><div class="record"><span><b>Lowest score</b><small>lotes · Wk 1</small></span><strong>49.22</strong></div><div class="record"><span><b>Biggest blowout</b><small>Romo&#x27;s Rum Runner over J9hunna · Wk 10 — still the mark</small></span><strong>+77.94</strong></div><div class="record"><span><b>Closest game</b><small>Romo&#x27;s Rum Runner over Mommas Home &lt;3 · Wk 9 — still the mark</small></span><strong>+0.18</strong></div><div class="record"><span><b>Most points in a loss</b><small>lexxyfour · Wk 9 — still the mark</small></span><strong>137.56</strong></div><div class="record"><span><b>Highest individual score</b><small>Jahmyr Gibbs, Romo&#x27;s Rum Runner · Wk 12 — NEW record, set in a loss</small></span><strong>45.7</strong></div><div class="record"><span><b>Longest win streak</b><small>Romo&#x27;s Rum Runner, Weeks 3–10 — still the mark</small></span><strong>8</strong></div><div class="record"><span><b>Longest losing streak</b><small>lexxyfour, Weeks 7–12, active — NEW record</small></span><strong>6</strong></div><div class="record"><span><b>Most points for (season)</b><small>Pirates of the CaribBijan · through Week 12</small></span><strong>1546.02</strong></div><div class="record"><span><b>Most points against (season)</b><small>Steven diggs · through Week 12</small></span><strong>1589.06</strong></div><div class="record"><span><b>Fewest points allowed</b><small>Honk Dawgs · through Week 12 — see Fraud Watch</small></span><strong>1119.18</strong></div><div class="record"><span><b>Highest combined game</b><small>Pirates vs Steven diggs · Wk 1 — still the mark</small></span><strong>302.76</strong></div></div></section>
+<section class="block" id="trades"><div class="sec-head"><h2>Trades</h2><span class="sec-note">No trades in Week 12 — the window is closed — but this paper owes you a correction from Week 11.</span></div><div class="trade-list"><article class="trade"><div class="trade-date">Correction · Week 11 transactions, completed Nov 22–24 · missed by the Week 11 edition</div><div class="trade-wire"><div class="trade-side"><span class="trade-team">The Week 11 edition reported</span><span class="trade-player">9 completed transactions</span></div><div class="trade-swap" aria-label="corrected to">→</div><div class="trade-side"><span class="trade-team">The Sleeper record now shows</span><span class="trade-player">13 completed transactions</span></div></div><p class="trade-verdict"><b>The correction:</b> four waiver claims were not in the Week 11 pull. The Kings claimed Kimani Vidal Sun Nov 22, 10:31 PM EST; J9hunna claimed Jack Bech (dropping Austin Ekeler) Mon Nov 23, 3:53 PM EST; Romo's claimed Xavier Hutchinson (dropping the NYJ defense) Tue Nov 24, 12:31 AM EST; dellnuts claimed Tyler Higbee (dropping Brevyn Spann-Ford) Tue Nov 24, 7:41 AM EST. All four appeared in Week 12: Vidal 5.4 on the Kings' bench, Bech 0.8 as a J9hunna starter, Hutchinson 1.6 as a Romo's starter, Higbee 1.9 on dellnuts' bench.</p></article></div><p class="trade-verdict" style="margin-top:1rem"><b>No trades were completed in Week 12</b> — the trade window closed after Week 11; playoffs start Week 15.</p></section>
+<section class="block" id="transactions"><div class="sec-head"><h2>Transactions</h2><span class="sec-note">Nineteen free-agent moves, zero trades — and the wire still found a starting quarterback.</span></div><div class="transactions"><div class="transaction"><b>Everybody Hurts</b>Adds Deshaun Watson (started, 17.4) dropping Justin Herbert — the best add of the week — adds Ja'Kobi Lane dropping Audric Estime, then drops Watson early Tuesday after the games.</div><div class="transaction"><b>Pirates of the CaribBijan</b>Adds Josh Cameron (started, 8.3) and Tyrone Tracy Jr. (bench, 0.0) dropping Michael Mayer.</div><div class="transaction"><b>lexxyfour</b>Adds Corey Kiner (started, 2.8) dropping the Detroit defense.</div><div class="transaction"><b>lotes</b>Drops Aaron Rodgers to add Fernando Mendoza, drops Mendoza minutes later to add Roman Wilson, then drops Wilson Sunday to add Laquon Treadwell (started, 1.7).</div><div class="transaction"><b>J9hunna</b>Drops A.J. Brown, adds Mack Hollins (bench, 10.7), then drops Jack Bech and Terrance Ferguson Tuesday morning.</div><div class="transaction"><b>Romo's Rum Runner</b>Adds Hunter Henry (bench, 6.3) dropping Juwan Johnson.</div><div class="transaction"><b>Steven diggs</b>Adds the Cincinnati defense (started, 8.0), drops Darren Waller and, late Monday, the Green Bay defense.</div><div class="transaction"><b>The CMC</b>Drops Ray Davis and Malik Washington (no adds).</div><div class="transaction"><b>Honk Dawgs · Mommas Home &lt;3 · Kings of New York · dellnuts</b>No Week 12 moves. The wire, for once, left them alone.</div></div></section>
+<p class="source-note">Scores, starters, standings and transactions are from the verified Week 12 Sleeper data brief for league 1386214352306057216, pulled December 1, 2026. Postgame quotes are intentionally fictional. Player headshots and team avatars are from Sleeper.</p>
+</div>
+<footer><div class="fname">Big Ballers Gazette</div><p>Real player photos. Real league data. Imagined quotes.</p><p class="fine">Big Ballers · Week 12 · 2026</p></footer>
+</body></html>
