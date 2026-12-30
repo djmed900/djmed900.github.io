@@ -1,0 +1,1935 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Build a 17-0 Team | Big Ballers Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a2e22; --bg2:#071f17; --panel:#0f3d2c; --panel2:#123f2e; --line:rgba(255,255,255,.14);
+    --text:#f2f7f3; --muted:#b9cec2; --gold:#ffc72c; --gold2:#ffdf6b; --green:#22c55e; --red:#ef4444;
+    --field:#0e4d33; --chip:#ffffff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#e8f0e9; --bg2:#d9e8dc; --panel:#ffffff; --panel2:#f2f7f2; --line:#d1ddd3; --text:#0a2e22; --muted:#4a6355; --field:#0e4d33; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Barlow",system-ui,sans-serif;background:var(--bg);color:var(--text);background-image:radial-gradient(ellipse at top, rgba(255,199,44,.08), transparent 55%),linear-gradient(var(--bg),var(--bg2));min-height:100vh}
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+  /* Header */
+  .top{text-align:center;padding:10px 0 6px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#111;font-weight:800;letter-spacing:.14em;font-size:11px;padding:6px 12px;border-radius:999px;text-transform:uppercase}
+  h1{font-family:"Oswald",sans-serif;font-size:clamp(42px,8vw,76px);line-height:.9;margin:10px 0 6px;letter-spacing:.02em;text-transform:uppercase}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);font-size:17px;max-width:640px;margin:0 auto;line-height:1.5}
+  .how{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+  .how div{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+  .how b{color:var(--gold)}
+  @media (prefers-color-scheme: light){ .how b{color:#8a6d00} }
+  .datastatus{margin-top:12px;font-size:13px;font-weight:600;color:var(--muted)}
+  .datastatus b{color:var(--text)}
+
+  /* Scoreboard */
+  .scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin:18px 0}
+  @media(max-width:640px){.scoreboard{grid-template-columns:1fr 1fr}.scoreboard .sb-mid{grid-column:1/-1;order:-1}}
+  .sb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .sb small{letter-spacing:.14em;font-weight:800;font-size:11px;color:var(--muted);text-transform:uppercase}
+  .sb strong{font-family:"Oswald",sans-serif;font-size:32px;display:block;line-height:1;margin-top:4px}
+  .sb-mid{text-align:center;background:#111827;color:#fff;border-color:#111827;min-width:190px}
+  .sb-mid small{color:#9ca3af}
+  .sb-mid strong{color:var(--gold)}
+  .bar{height:8px;background:rgba(127,127,127,.25);border-radius:999px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--gold);width:0%;transition:width .5s ease}
+
+  /* Roller */
+  .roller{background:var(--field);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:18px;position:relative;overflow:hidden;color:#fff}
+  .roller:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,255,255,.07) 78px 80px);pointer-events:none}
+  .roller-inner{position:relative;text-align:center}
+  .slot{min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(0,0,0,.28);border:1px dashed rgba(255,255,255,.35);border-radius:16px;padding:18px 12px}
+  .team-circ{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-family:"Oswald",sans-serif;font-weight:700;font-size:20px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .slot-team{font-family:"Oswald",sans-serif;font-size:clamp(28px,5vw,44px);text-transform:uppercase;line-height:1}
+  .slot-meta{opacity:.85;font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+  .slot-placeholder{font-size:18px;font-weight:600;opacity:.9;max-width:460px;line-height:1.4}
+  .spinner{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.3);border-top-color:var(--gold);animation:spin .8s linear infinite;margin:0 auto 10px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .roll-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .btn-roll{background:var(--gold);color:#111;border:none;font-family:"Oswald",sans-serif;font-size:20px;letter-spacing:.06em;padding:13px 28px;border-radius:12px;text-transform:uppercase;box-shadow:0 6px 0 #b78f00}
+  .btn-roll:active{transform:translateY(3px);box-shadow:0 3px 0 #b78f00}
+  .btn-roll:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6);border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px}
+  .btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+  .reroll-note{font-size:13px;opacity:.85;margin-top:8px}
+
+  /* Mode dropdown + VS */
+  .modebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:16px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .modebar label{font-family:"Oswald",sans-serif;letter-spacing:.1em;text-transform:uppercase;font-size:14px}
+  .modebar select{flex:1 1 260px;max-width:540px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel2);color:var(--text);font-family:inherit;font-weight:700;font-size:15px;padding:10px 12px}
+  .modebar p{flex-basis:100%;margin:2px 0 0;text-align:center;color:var(--muted);font-size:14px;line-height:1.45}
+  .turnbanner{margin:14px 0 0;border-radius:14px;padding:12px 16px;text-align:center;font-family:"Oswald",sans-serif;font-size:21px;letter-spacing:.04em;text-transform:uppercase;background:#111827;color:#fff;border:2px solid var(--gold)}
+  .turnbanner.p2{border-color:#38bdf8}
+  .turnbanner small{display:block;font-family:"Barlow",sans-serif;font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;opacity:.85;margin-top:3px}
+  .vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.vs-grid{grid-template-columns:1fr}}
+  .vs-col{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--panel2)}
+  .vs-col.turn-p1{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,199,44,.30)}
+  .vs-col.turn-p2{border-color:#38bdf8;box-shadow:0 0 0 2px rgba(56,189,248,.30)}
+  .vs-head{font-family:"Oswald",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+  .vs-head span{font-size:13px;color:var(--muted);font-family:"Barlow",sans-serif;font-weight:700;letter-spacing:.06em}
+  .vs-lineup{grid-template-columns:repeat(2,1fr)}
+  .vs-lineup .slot-card{min-height:88px;padding:10px}
+  .vs-lineup .slot-card .pname{font-size:15px}
+
+  /* Panels */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+  .panel h2{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;font-size:22px}
+  .panel p.hint{color:var(--muted);margin:0 0 14px;line-height:1.5}
+  .hidden{display:none !important}
+
+  .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:700px){.roles{grid-template-columns:repeat(2,1fr)}}
+  .role-btn{border:1.5px solid var(--line);background:var(--panel2);color:var(--text);border-radius:14px;padding:14px 10px;text-align:left;min-height:76px}
+  .role-btn b{font-family:"Oswald",sans-serif;font-size:20px;display:block}
+  .role-btn span{font-size:13px;color:var(--muted);font-weight:600}
+  .role-btn:not(:disabled):hover{border-color:var(--gold)}
+  .role-btn:disabled{opacity:.45;cursor:not-allowed}
+  .role-btn.filled{border-color:var(--green);opacity:1;background:rgba(34,197,94,.10)}
+  .role-btn.filled span{color:var(--text)}
+
+  .players{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(max-width:640px){.players{grid-template-columns:1fr}}
+  .player{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel2);border:1.5px solid var(--line);color:var(--text);border-radius:14px;padding:12px 14px}
+  .player:hover{border-color:var(--gold)}
+  .avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;font-family:"Oswald",sans-serif;font-weight:700;color:#fff;font-size:15px}
+  .player b{font-size:17px;display:block;line-height:1.15}
+  .player small{color:var(--muted);font-weight:600;display:block;line-height:1.35}
+  .player .jersey{margin-left:auto;text-align:center;flex:0 0 auto}
+  .player .jersey b{font-family:"Oswald",sans-serif;font-size:22px;color:var(--gold)}
+  @media (prefers-color-scheme: light){ .player .jersey b{color:#8a6d00} }
+  .player .jersey span{display:block;font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--muted)}
+
+  /* Lineup */
+  .lineup{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:700px){.lineup{grid-template-columns:repeat(2,1fr)}}
+  .slot-card{border:1.5px dashed var(--line);border-radius:14px;padding:12px;min-height:104px;background:var(--panel2)}
+  .slot-card.done{border-style:solid;border-color:var(--green);background:rgba(34,197,94,.08)}
+  .slot-card .pos{font-family:"Oswald",sans-serif;font-size:13px;letter-spacing:.12em;color:var(--muted)}
+  .slot-card .pname{font-weight:800;font-size:16px;line-height:1.2;margin:5px 0 2px}
+  .slot-card .pteam{font-size:13px;color:var(--muted);font-weight:600}
+  .slot-card .empty{color:var(--muted);font-weight:600;font-size:14px;margin-top:8px}
+
+  /* Scoring */
+  .score-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  @media(max-width:700px){.score-rules{grid-template-columns:1fr}}
+  .score-rule{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+  .score-rule b{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:3px}
+  .score-rule b em{font-style:normal;color:var(--gold)}
+  @media (prefers-color-scheme: light){ .score-rule b em{color:#8a6d00} }
+  .repl-line{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 14px}
+  .repl-line b{color:var(--text)}
+  .score-row{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-bottom:8px}
+  .score-row .srole{font-family:"Oswald",sans-serif;font-size:17px}
+  .score-row .sname{font-weight:700;line-height:1.25}
+  .score-row .sdetail{font-size:13px;color:var(--muted);font-weight:600;line-height:1.45}
+  .score-row .seff{text-align:right}
+  .score-row .seff b{font-family:"Oswald",sans-serif;font-size:24px;display:block;line-height:1}
+  .score-row .seff span{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--muted);text-transform:uppercase}
+  .score-row.win-p1{border-color:var(--gold)}
+  .score-row.win-p2{border-color:#38bdf8}
+  .vs-score-cell{text-align:center;min-width:86px}
+  .vs-score-cell b{font-family:"Oswald",sans-serif;font-size:22px;display:block;line-height:1.05}
+  .vs-score-cell span{font-size:11px;font-weight:700;color:var(--muted);display:block;line-height:1.3}
+  .vs-score-mid{font-family:"Oswald",sans-serif;font-size:13px;color:var(--muted);text-align:center}
+  .win-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;padding:2px 8px;border-radius:999px;background:var(--gold);color:#111;vertical-align:middle}
+  .win-badge.p2{background:#38bdf8}
+  .score-total{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#111827;color:#fff;border-radius:12px;padding:13px 16px;margin-top:4px}
+  .score-total b{font-family:"Oswald",sans-serif;font-size:22px;letter-spacing:.03em}
+  .score-total span{font-size:13.5px;font-weight:600;opacity:.85}
+  .final-total{margin:16px auto 0;max-width:520px;background:#111827;color:#fff;border:2px solid var(--gold);border-radius:16px;padding:16px 18px;text-align:center}
+  .final-total span{display:block;font-size:11px;letter-spacing:.16em;font-weight:800;color:#9ca3af;text-transform:uppercase}
+  .final-total b{font-family:"Oswald",sans-serif;font-size:clamp(44px,8vw,64px);line-height:1;display:block;color:var(--gold);margin:4px 0 2px}
+  .final-total small{display:block;font-size:13.5px;font-weight:600;opacity:.85;line-height:1.45}
+  .vs-totals{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;margin:16px auto 0;max-width:640px}
+  @media(max-width:560px){.vs-totals{grid-template-columns:1fr 1fr}.vs-totals .vs-totals-mid{grid-column:1/-1;order:-1}}
+  .vs-total-card{background:#111827;color:#fff;border-radius:14px;padding:14px 12px;text-align:center;border:2px solid var(--line)}
+  .vs-total-card.p1{border-color:var(--gold)} .vs-total-card.p2{border-color:#38bdf8}
+  .vs-total-card span{display:block;font-size:11px;letter-spacing:.14em;font-weight:800;color:#9ca3af;text-transform:uppercase}
+  .vs-total-card b{font-family:"Oswald",sans-serif;font-size:38px;line-height:1;display:block;margin:4px 0 2px}
+  .vs-total-card.p1 b{color:var(--gold)} .vs-total-card.p2 b{color:#38bdf8}
+  .vs-total-card small{font-size:12.5px;font-weight:600;opacity:.85;line-height:1.4;display:block}
+  .vs-totals-mid{display:flex;align-items:center;justify-content:center;font-family:"Oswald",sans-serif;font-size:18px;color:var(--muted);text-align:center;padding:6px}
+  .slot-card .pscore{font-size:12.5px;font-weight:700;margin-top:6px;line-height:1.4;color:var(--text)}
+  .slot-card .pscore span{color:var(--muted);font-weight:600}
+
+  /* Final */
+  .final{text-align:center;padding:26px 18px}
+  .final .record{font-family:"Oswald",sans-serif;font-size:clamp(56px,10vw,96px);line-height:.95;color:var(--gold)}
+  @media (prefers-color-scheme: light){ .final .record{color:#8a6d00} }
+  .final h2{font-size:28px}
+  .verdict{max-width:560px;margin:10px auto 0;color:var(--muted);line-height:1.6;font-size:16px}
+  .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .btn-dark{background:#111827;color:#fff;border:none;border-radius:12px;padding:12px 20px;font-weight:800;font-size:15px}
+  .btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:12px 20px;font-weight:800;font-size:15px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* Game sim */
+  .sim-proj{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .sim-proj div{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+  .sim-proj b{color:var(--gold)} @media (prefers-color-scheme: light){ .sim-proj b{color:#8a6d00} }
+  .sim-scorebug{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin-bottom:10px}
+  .sim-team{background:#111827;color:#fff;border-radius:12px;padding:10px 12px;border:2px solid var(--line);min-width:0}
+  .sim-team.a{border-color:var(--gold)} .sim-team.b{border-color:#38bdf8}
+  .sim-team small{display:block;font-size:11px;letter-spacing:.1em;font-weight:800;color:#9ca3af;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sim-team b{font-family:"Oswald",sans-serif;font-size:34px;line-height:1}
+  .sim-team .poss{color:var(--gold);font-size:14px}
+  .sim-clock{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:center;min-width:128px}
+  .sim-clock b{font-family:"Oswald",sans-serif;font-size:24px;display:block;line-height:1.05}
+  .sim-clock span{font-size:12.5px;font-weight:700;color:var(--muted);display:block;line-height:1.35}
+  .sim-banner{background:#111827;color:#fff;border-radius:12px;padding:11px 14px;font-weight:700;line-height:1.45;margin-bottom:10px;min-height:48px}
+  .sim-banner small{display:block;color:#9ca3af;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .sim-layout{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:14px;align-items:start}
+  @media(max-width:860px){.sim-layout{grid-template-columns:1fr}}
+  .sim-field-wrap{background:#0b3d27;border:2px solid rgba(255,255,255,.25);border-radius:16px;overflow:hidden}
+  #simCanvas{display:block;width:100%;aspect-ratio:5/6;max-height:660px}
+  .sim-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .sim-controls .btn-dark,.sim-controls .btn-outline{flex:1 1 auto;padding:11px 12px;font-size:14px}
+  .sim-controls select{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--text);font-family:inherit;font-weight:700;padding:10px}
+  .sim-box h3{font-family:"Oswald",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px;font-size:17px}
+  .sim-box table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px}
+  .sim-box th{text-align:left;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:5px 6px;border-bottom:1px solid var(--line)}
+  .sim-box td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+  .sim-box td.num{font-family:"Oswald",sans-serif;font-size:16px;white-space:nowrap}
+  .sim-box td.line{color:var(--muted);font-weight:600}
+  .sim-log{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:6px 12px}
+  .sim-log div{padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.45}
+  .sim-log div:last-child{border-bottom:none}
+  .sim-log .when{font-family:"Oswald",sans-serif;font-size:12px;color:var(--muted);letter-spacing:.05em;display:block}
+  .sim-log .score-play{font-weight:800}
+  @media(max-width:560px){.sim-scorebug{grid-template-columns:1fr 1fr}.sim-clock{grid-column:1/-1;order:-1}.sim-team b{font-size:28px}}
+  footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin-top:22px}
+  footer a{color:inherit}
+  .shake{animation:shake .12s infinite}
+  @keyframes shake{0%{transform:translateX(0)}50%{transform:translateX(2px)}100%{transform:translateX(-2px)}}
+  @media (prefers-reduced-motion: reduce){ .shake{animation:none} .spinner{animation-duration:2s} *{transition:none !important} }
+</style>
+</head>
+<body>
+<nav aria-label="Big Ballers Gazette navigation" style="background:#111;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;font-family:Barlow,system-ui,sans-serif;font-weight:700;border-bottom:4px solid #E10600">
+  <span style="background:#FFD400;color:#111;padding:4px 8px;letter-spacing:.08em">BBG</span>
+  <a href="../" style="color:#fff;text-decoration:none;padding:6px 10px">Home</a>
+  <span aria-current="page" style="background:#E10600;color:#fff;padding:6px 10px">Build a 17-0 Team</span>
+  <a href="../week-16/" style="color:#fff;text-decoration:none;padding:6px 10px">Week 16</a>
+  <a href="../week-15/" style="color:#fff;text-decoration:none;padding:6px 10px">Week 15</a>
+  <a href="../week-14/" style="color:#fff;text-decoration:none;padding:6px 10px">Week 14</a>
+</nav>
+<div class="wrap">
+  <header class="top">
+    <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
+    <h1>Build a <span>17-0</span> Team</h1>
+    <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
+    <div class="how">
+      <div><b>1</b> &nbsp;Team auto-rolls</div>
+      <div><b>2</b> &nbsp;Choose a role</div>
+      <div><b>3</b> &nbsp;Pick a player</div>
+      <div><b>4</b> &nbsp;See your total points</div>
+      <div><b>5</b> &nbsp;Sim the game — circles, routes &amp; all</div>
+    </div>
+    <div class="datastatus" id="dataStatus">Connecting to the Sleeper API for live rosters…</div>
+  </header>
+
+  <!-- MODE DROPDOWN -->
+  <div class="modebar">
+    <label for="modeSelect">Game Mode</label>
+    <select id="modeSelect" aria-label="Choose game mode">
+      <option value="solo">Solo — Build Your 17-0 Team</option>
+      <option value="vs">⚔️ VS — Player vs Player (one screen)</option>
+      <option value="cpu">🤖 VS Computer — You vs the CPU</option>
+    </select>
+    <p id="modeHint">Solo: 8 rounds, a team auto-rolls at the start of every round — no button press needed. Switching modes starts a fresh game.</p>
+  </div>
+
+  <div class="turnbanner hidden" id="turnBanner">Player 1's Turn<small>One round — picks go back and forth, and a fresh team auto-rolls on every pick.</small></div>
+
+  <div class="scoreboard" aria-label="Game status">
+    <div class="sb"><small id="sbLeftLabel">Round</small><strong id="roundLabel">1 of 8</strong></div>
+    <div class="sb sb-mid"><small id="sbMidLabel">Spots Filled</small><strong id="filledLabel">0 / 8</strong><div class="bar"><i id="filledBar"></i></div></div>
+    <div class="sb"><small id="sbRightLabel">Rerolls Left</small><strong id="rerollLabel">2</strong></div>
+  </div>
+
+  <!-- ROLLER -->
+  <section class="roller" aria-label="Team roller">
+    <div class="roller-inner">
+      <div class="slot" id="slotBox">
+        <div class="slot-placeholder" id="slotPlaceholder"><div class="spinner" aria-hidden="true"></div>Loading live NFL rosters from Sleeper…</div>
+        <div id="slotTeamView" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div class="team-circ" id="slotCirc">—</div>
+          <div class="slot-team" id="slotTeamName">—</div>
+          <div class="slot-meta" id="slotTeamMeta">—</div>
+        </div>
+      </div>
+      <div class="roll-row">
+        <button class="btn-roll" id="rollBtn" disabled>🎲 Team Auto-Rolls Each Round</button>
+        <button class="btn-ghost hidden" id="rerollBtn">↻ Reroll Team</button>
+        <button class="btn-ghost hidden" id="retryBtn">↻ Retry Loading Rosters</button>
+      </div>
+      <div class="reroll-note" id="rollNote">Rosters load live from Sleeper when the page opens — nothing is baked in.</div>
+    </div>
+  </section>
+
+  <!-- STEP 2: ROLE -->
+  <section class="panel hidden" id="rolePanel">
+    <h2 id="roleTitle">Step 2 — Choose a role</h2>
+    <p class="hint" id="roleHint">Pick any open role to fill from this team.</p>
+    <div class="roles" id="rolesGrid"></div>
+  </section>
+
+  <!-- STEP 3: PLAYER -->
+  <section class="panel hidden" id="playerPanel">
+    <h2 id="playerTitle">Step 3 — Pick your player</h2>
+    <p class="hint" id="playerHint"></p>
+    <div class="players" id="playersGrid"></div>
+    <div style="margin-top:12px"><button class="btn-outline" id="backBtn">← Back to roles</button></div>
+  </section>
+
+  <!-- LINEUP (SOLO) -->
+  <section class="panel" id="soloLineupPanel">
+    <h2>Your Lineup</h2>
+    <p class="hint">QB, RB, WR1, WR2, TE, OL, BASE and DP. Pick any wide receiver from the rolled team for WR1 or WR2. OL is the team's whole offensive line taken as one unit, and BASE is its defense unit. One pick per role — a player can't fill two spots.</p>
+    <div class="lineup" id="lineupGrid"></div>
+  </section>
+
+  <!-- LINEUPS (VS) -->
+  <section class="panel hidden" id="vsPanel">
+    <h2>VS Lineups</h2>
+    <p class="hint">One round, one screen, back and forth: Player 1 makes a pick, then Player 2, until both lineups are full — 16 picks total. A fresh team <b>auto-rolls for every pick</b>, not every round — no button press needed. Each player fills their own QB, RB, WR1, WR2, TE, OL, BASE and DP, and each player gets their own 2 rerolls.</p>
+    <div class="vs-grid">
+      <div class="vs-col" id="vsColP1">
+        <div class="vs-head">🟡 Player 1 <span id="vsScoreP1">0 / 8</span></div>
+        <div class="lineup vs-lineup" id="vsGridP1"></div>
+      </div>
+      <div class="vs-col" id="vsColP2">
+        <div class="vs-head">🔵 Player 2 <span id="vsScoreP2">0 / 8</span></div>
+        <div class="lineup vs-lineup" id="vsGridP2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INJURY-PROOF SCORING -->
+  <section class="panel" id="scoringPanel">
+    <h2>🏥 Injury-Proof Scoring</h2>
+    <p class="hint" id="scoringStatus">Scores load live from Sleeper's season stats — no totals baked into the page. A star who missed games won't get buried by an ironman who was just healthy.</p>
+    <div class="score-rules">
+      <div class="score-rule"><b><em>1</em> Per-game, not totals</b>Players are scored on fantasy points <b>per game</b> (PPR; IDP points for DP), so missed games don't drag the rate down.</div>
+      <div class="score-rule"><b><em>2</em> Replacement fill</b>Every missed game is credited at <b>replacement level</b> — waiver-wire value — instead of 0. Hurt stars lose a little, never everything.</div>
+      <div class="score-rule"><b><em>3</em> Role-by-role in VS</b>QB faces QB, RB faces RB, and so on. Each role is worth 1 point — one injury can only cost you that one role, not the whole matchup.</div>
+    </div>
+    <p class="repl-line">Replacement level per missed game: <b>QB 13</b> • <b>RB 7</b> • <b>WR 6</b> • <b>TE 5</b> • <b>DP 4</b> • <b>BASE 5</b>. Fewer than 4 games played = small sample, blended back toward replacement level so a 2-game hot streak can't fake a superstar. <b>OL</b> is scored as a unit on team rates — offensive yards per game and yards per play, minus sacks allowed per game — so no single lineman's injury skews it.</p>
+    <div id="scoringBody"><p class="hint" style="margin:0">Draft a player and their injury-proof score shows up here.</p></div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="panel final hidden" id="finalPanel">
+    <small style="letter-spacing:.16em;font-weight:800;color:var(--muted)">YOUR BUILD IS COMPLETE</small>
+    <div class="record" id="finalRecord">17-0?</div>
+    <h2 id="finalTitle">Your Undefeated Build</h2>
+    <div class="final-total hidden" id="finalTotalBox"><span>Total Points — All 8 Picks Added Up</span><b id="finalTotal">0.0</b><small id="finalTotalSub">Injury-proof total: every pick's effective score added together.</small></div>
+    <p class="verdict" id="finalVerdict"></p>
+    <div class="actions">
+      <button class="btn-dark" id="simSoloBtn">▶ Sim a Game With This Team</button>
+      <button class="btn-dark" id="copyBtn">📋 Copy My Lineup</button>
+      <button class="btn-outline" id="againBtn">↻ Build Another Team</button>
+    </div>
+  </section>
+
+  <!-- FINAL (VS) -->
+  <section class="panel hidden" id="vsFinalPanel">
+    <div style="text-align:center">
+      <small style="letter-spacing:.16em;font-weight:800;color:var(--muted)">VS DRAFT COMPLETE — ONE ROUND, 16 PICKS</small>
+      <div class="record" style="font-family:'Oswald',sans-serif;font-size:clamp(48px,9vw,84px);line-height:.95;color:var(--gold)">P1 VS P2</div>
+      <h2 style="font-family:'Oswald',sans-serif;text-transform:uppercase;font-size:28px;margin:6px 0 4px">Both Builds Are In</h2>
+      <div class="vs-totals" id="vsTotalsBox">
+        <div class="vs-total-card p1"><span>Player 1 — Total Points</span><b id="vsTotalP1">0.0</b><small id="vsTotalP1Sub">All 8 picks added up</small></div>
+        <div class="vs-totals-mid" id="vsTotalsMid">TOTAL<br>POINTS</div>
+        <div class="vs-total-card p2"><span>Player 2 — Total Points</span><b id="vsTotalP2">0.0</b><small id="vsTotalP2Sub">All 8 picks added up</small></div>
+      </div>
+      <p class="verdict" id="vsVerdict"></p>
+    </div>
+    <div class="vs-grid" style="margin-top:16px">
+      <div class="vs-col">
+        <div class="vs-head">🟡 Player 1 <span>Final</span></div>
+        <div class="lineup vs-lineup" id="vsFinalP1"></div>
+      </div>
+      <div class="vs-col">
+        <div class="vs-head">🔵 Player 2 <span>Final</span></div>
+        <div class="lineup vs-lineup" id="vsFinalP2"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-dark" id="simVsBtn">▶ Sim P1 vs P2</button>
+      <button class="btn-dark" id="copyVsBtn">📋 Copy Both Lineups</button>
+      <button class="btn-outline" id="againVsBtn">↻ Rematch</button>
+    </div>
+  </section>
+
+  <!-- GAME SIM -->
+  <section class="panel hidden" id="simPanel">
+    <h2>🎮 Game Sim — Circles &amp; Routes</h2>
+    <p class="hint" id="simHint">Your drafted players are the circles, with their jersey numbers inside them. Every play shows the routes before the snap, then the circles run them. The sim follows each team's projected (injury-proof) strength — but game-day form, turnovers and big plays give the underdog a real, small chance to pull the upset. Accelerated clock: 10-minute quarters.</p>
+    <div class="sim-proj" id="simProj"></div>
+    <div class="sim-scorebug" aria-label="Sim score">
+      <div class="sim-team a"><small id="simNameA">Team A</small><b id="simScoreA">0</b> <span class="poss" id="simPossA"></span></div>
+      <div class="sim-clock"><b id="simClock">Q1 10:00</b><span id="simDown">1st &amp; 10 • Ball on own 25</span></div>
+      <div class="sim-team b"><small id="simNameB">Team B</small><b id="simScoreB">0</b> <span class="poss" id="simPossB"></span></div>
+    </div>
+    <div class="sim-banner" id="simBanner" aria-live="polite"><small>Matchup set</small>Press Start Sim when you're ready.</div>
+    <div class="sim-layout">
+      <div>
+        <div class="sim-field-wrap"><canvas id="simCanvas" aria-label="Animated football field: players are circles with jersey numbers, running the routes shown before each snap. Offense attacks upward."></canvas></div>
+        <div class="sim-controls">
+          <button class="btn-dark" id="simStartBtn">▶ Start Sim</button>
+          <select id="simSpeed" aria-label="Sim speed">
+            <option value="1">1× speed</option>
+            <option value="2" selected>2× speed</option>
+            <option value="4">4× speed</option>
+          </select>
+          <button class="btn-outline" id="simSkipBtn">⏭ Sim to End</button>
+          <button class="btn-outline hidden" id="simNewOppBtn">🎲 New Opponent</button>
+        </div>
+      </div>
+      <div>
+        <div class="sim-box" id="simBox"></div>
+        <h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 6px;font-size:17px">Play-by-Play</h3>
+        <div class="sim-log" id="simLog"><div>Plays will show up here once the sim kicks off.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>All rosters, depth charts and team defenses are pulled live from the <a href="https://docs.sleeper.com/" target="_blank" rel="noopener">Sleeper API</a> (api.sleeper.app/v1/players/nfl) every time this page loads — no roster data is stored in the page. Player order follows Sleeper's depth chart where listed. Injury-proof scores use Sleeper's live season stats (api.sleeper.app/v1/stats/nfl): fantasy points per game plus replacement-level fill for missed games; OL uses team offensive rates from the same feed.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var ROLES = [
+  {id:"QB", label:"Quarterback", short:"QB"},
+  {id:"RB", label:"Running Back", short:"RB"},
+  {id:"WR1", label:"Wide Receiver 1", short:"WR1"},
+  {id:"WR2", label:"Wide Receiver 2", short:"WR2"},
+  {id:"TE", label:"Tight End", short:"TE"},
+  {id:"OL", label:"Offensive Line (Full Unit)", short:"OL"},
+  {id:"BASE", label:"Base Defense (Team Unit)", short:"BASE"},
+  {id:"DP", label:"Defensive Player", short:"DP"}
+];
+
+/* Display-only info for the 32 current NFL teams (names / colors / divisions).
+   No player or roster data lives in this page — rosters come from the Sleeper API at load. */
+var TEAM_INFO = {
+  ARI:{name:"Arizona Cardinals", meta:"NFC West", color:"#97233F"},
+  ATL:{name:"Atlanta Falcons", meta:"NFC South", color:"#A71930"},
+  BAL:{name:"Baltimore Ravens", meta:"AFC North", color:"#241773"},
+  BUF:{name:"Buffalo Bills", meta:"AFC East", color:"#00338D"},
+  CAR:{name:"Carolina Panthers", meta:"NFC South", color:"#0085CA"},
+  CHI:{name:"Chicago Bears", meta:"NFC North", color:"#0B162A"},
+  CIN:{name:"Cincinnati Bengals", meta:"AFC North", color:"#FB4F14"},
+  CLE:{name:"Cleveland Browns", meta:"AFC North", color:"#311D00"},
+  DAL:{name:"Dallas Cowboys", meta:"NFC East", color:"#003594"},
+  DEN:{name:"Denver Broncos", meta:"AFC West", color:"#FB4F14"},
+  DET:{name:"Detroit Lions", meta:"NFC North", color:"#0076B6"},
+  GB:{name:"Green Bay Packers", meta:"NFC North", color:"#203731"},
+  HOU:{name:"Houston Texans", meta:"AFC South", color:"#03202F"},
+  IND:{name:"Indianapolis Colts", meta:"AFC South", color:"#002C5F"},
+  JAX:{name:"Jacksonville Jaguars", meta:"AFC South", color:"#006778"},
+  KC:{name:"Kansas City Chiefs", meta:"AFC West", color:"#E31837"},
+  LV:{name:"Las Vegas Raiders", meta:"AFC West", color:"#000000"},
+  LAC:{name:"Los Angeles Chargers", meta:"AFC West", color:"#0080C6"},
+  LAR:{name:"Los Angeles Rams", meta:"NFC West", color:"#003594"},
+  MIA:{name:"Miami Dolphins", meta:"AFC East", color:"#008E97"},
+  MIN:{name:"Minnesota Vikings", meta:"NFC North", color:"#4F2683"},
+  NE:{name:"New England Patriots", meta:"AFC East", color:"#002244"},
+  NO:{name:"New Orleans Saints", meta:"NFC South", color:"#101820"},
+  NYG:{name:"New York Giants", meta:"NFC East", color:"#0B2265"},
+  NYJ:{name:"New York Jets", meta:"AFC East", color:"#125740"},
+  PHI:{name:"Philadelphia Eagles", meta:"NFC East", color:"#004C54"},
+  PIT:{name:"Pittsburgh Steelers", meta:"AFC North", color:"#101820"},
+  SF:{name:"San Francisco 49ers", meta:"NFC West", color:"#AA0000"},
+  SEA:{name:"Seattle Seahawks", meta:"NFC West", color:"#002244"},
+  TB:{name:"Tampa Bay Buccaneers", meta:"NFC South", color:"#34302B"},
+  TEN:{name:"Tennessee Titans", meta:"AFC South", color:"#0C2340"},
+  WAS:{name:"Washington Commanders", meta:"NFC East", color:"#5A1414"}
+};
+
+var OL_POS = {OL:1, OT:1, OG:1, G:1, T:1, C:1};
+var DP_POS = {DE:1, DT:1, DL:1, NT:1, LB:1, ILB:1, OLB:1, CB:1, DB:1, S:1, FS:1, SS:1};
+var MAX_OPTIONS = 8;
+
+var TEAMS = [];        /* built from API data: [{abbr,name,meta,color,groups:{QB:[],RB:[],WR:[],TE:[],OL:[],DP:[]}, defName}] */
+var dataReady = false;
+var loadedAt = null;
+
+var state = { lineup:{}, currentTeam:null, selectedRole:null, rerolls:2, rolling:false };
+ROLES.forEach(function(r){ state.lineup[r.id]=null; });
+
+/* VS mode: two players, one screen, ONE round of alternating picks.
+   The team is re-rolled on every pick (not every round). */
+var mode = "solo";
+var vs = { turn:"P1", lineups:{ P1:{}, P2:{} }, rerolls:{ P1:2, P2:2 } };
+ROLES.forEach(function(r){ vs.lineups.P1[r.id]=null; vs.lineups.P2[r.id]=null; });
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function initials(name){ return name.split(" ").map(function(w){return w[0];}).slice(0,2).join("").toUpperCase(); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2200); }
+function isVsMode(){ return mode==="vs" || mode==="cpu"; }
+function playerLabel(p){ if(p==="P1") return mode==="cpu" ? "You" : "Player 1"; return mode==="cpu" ? "Computer" : "Player 2"; }
+function activeLineup(){ return isVsMode() ? vs.lineups[vs.turn] : state.lineup; }
+function activeRerolls(){ return isVsMode() ? vs.rerolls[vs.turn] : state.rerolls; }
+function setActiveRerolls(v){ if(isVsMode()) vs.rerolls[vs.turn]=v; else state.rerolls=v; }
+function filledOf(lineup){ return Object.keys(lineup).filter(function(k){return lineup[k];}).length; }
+function filledCount(){ return filledOf(activeLineup()); }
+function vsTotalFilled(){ return filledOf(vs.lineups.P1) + filledOf(vs.lineups.P2); }
+function usedNames(){ var lu=activeLineup(), s={}; Object.keys(lu).forEach(function(k){ if(lu[k]) s[lu[k].name]=true; }); return s; }
+function defaultPlaceholder(){
+  if(!dataReady) return "Loading live NFL rosters from Sleeper…";
+  if(isVsMode()) return "<b>Player 1</b> starts — rolling the first team automatically… One round, 16 picks total. Picks go back and forth and a fresh team auto-rolls on <b>every pick</b>.";
+  return "Rolling your first team automatically…";
+}
+function defaultRollNote(){
+  return isVsMode()
+    ? "VS: one round, alternating picks — Player 1, then Player 2. A fresh team auto-rolls at the start of every pick. Each player gets their own 2 rerolls."
+    : "Teams auto-roll at the start of every round — no button press needed. You get 2 rerolls for the whole game if you don't love a spin.";
+}
+function scheduleAutoRoll(delay){
+  if(!dataReady) return;
+  setTimeout(function(){
+    if(state.rolling) return;
+    if(state.currentTeam) return;
+    if(isVsMode() ? vsTotalFilled()>=16 : filledCount()>=8) return;
+    if(!$("finalPanel").classList.contains("hidden") || !$("vsFinalPanel").classList.contains("hidden")) return;
+    rollTeam(false);
+  }, delay==null ? 600 : delay);
+}
+function teamTotals(lineup){
+  var totalEff=0, totalPPG=0, scored=0;
+  ROLES.forEach(function(r){
+    var p=lineup[r.id]; if(!p) return;
+    var sc=scoreFor(r.id, p);
+    if(sc && !sc.pending){ totalEff+=sc.eff; totalPPG+=sc.effPPG; scored++; }
+  });
+  return { totalEff:totalEff, totalPPG:totalPPG, scored:scored };
+}
+
+/* ---------- Live data: Sleeper API ---------- */
+function playerSort(a, b){
+  var ao = (a.depth_chart_order == null ? 999 : a.depth_chart_order);
+  var bo = (b.depth_chart_order == null ? 999 : b.depth_chart_order);
+  if(ao !== bo) return ao - bo;
+  var ar = (a.search_rank == null ? 9999999 : a.search_rank);
+  var br = (b.search_rank == null ? 9999999 : b.search_rank);
+  if(ar !== br) return ar - br;
+  return String(a.full_name).localeCompare(String(b.full_name));
+}
+
+function buildTeams(playersById){
+  var byTeam = {};
+  Object.keys(TEAM_INFO).forEach(function(abbr){
+    byTeam[abbr] = { QB:[], RB:[], WR:[], TE:[], OL:[], DP:[], DEF:null };
+  });
+  var total = 0;
+  Object.keys(playersById).forEach(function(id){
+    var p = playersById[id];
+    if(!p || !p.team || !byTeam[p.team]) return;
+    var pos = p.position;
+    if(pos === "DEF"){ byTeam[p.team].DEF = p; return; }
+    if(!p.full_name) return;
+    var bucket = null;
+    if(pos === "QB") bucket = "QB";
+    else if(pos === "RB" || pos === "FB") bucket = "RB";
+    else if(pos === "WR") bucket = "WR";
+    else if(pos === "TE") bucket = "TE";
+    else if(OL_POS[pos]) bucket = "OL";
+    else if(DP_POS[pos]) bucket = "DP";
+    if(bucket){ byTeam[p.team][bucket].push(p); total++; }
+  });
+  var teams = [];
+  Object.keys(TEAM_INFO).forEach(function(abbr){
+    var g = byTeam[abbr], info = TEAM_INFO[abbr];
+    ["QB","RB","WR","TE","OL","DP"].forEach(function(k){ g[k].sort(playerSort); });
+    teams.push({
+      abbr: abbr, name: info.name, meta: info.meta, color: info.color,
+      groups: g,
+      olName: info.name + " Offensive Line",
+      defName: info.name + " Defense"
+    });
+  });
+  return { teams: teams, totalPlayers: total };
+}
+
+function loadData(){
+  dataReady = false;
+  $("rollBtn").disabled = true;
+  $("retryBtn").classList.add("hidden");
+  $("slotTeamView").classList.add("hidden"); $("slotTeamView").style.display = "none";
+  $("slotPlaceholder").classList.remove("hidden");
+  $("slotPlaceholder").innerHTML = '<div class="spinner" aria-hidden="true"></div>Loading live NFL rosters from Sleeper…';
+  $("dataStatus").textContent = "Connecting to the Sleeper API for live rosters…";
+  fetch("https://api.sleeper.app/v1/players/nfl")
+    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function(data){
+      var built = buildTeams(data);
+      TEAMS = built.teams;
+      loadedAt = new Date();
+      dataReady = true;
+      $("dataStatus").innerHTML = "Live rosters loaded from <b>Sleeper</b> — " + built.totalPlayers.toLocaleString() + " players across " + TEAMS.length + " teams • Loaded " + loadedAt.toLocaleString();
+      $("slotPlaceholder").innerHTML = defaultPlaceholder();
+      $("rollBtn").disabled = true;
+      $("rollBtn").textContent = "Rolling…";
+      $("rollNote").textContent = defaultRollNote();
+      renderLineup();
+      scheduleAutoRoll(500);
+    })
+    .catch(function(err){
+      $("dataStatus").textContent = "Couldn't load live rosters from Sleeper. Check your connection and try again.";
+      $("slotPlaceholder").innerHTML = "⚠️ The live roster feed didn't load, so there's nothing to draft from yet. Hit <b>RETRY</b> below.";
+      $("retryBtn").classList.remove("hidden");
+      $("rollNote").textContent = "This game uses live data only — rosters aren't stored in the page.";
+    });
+}
+
+/* ---------- Injury-proof scoring: live Sleeper season stats ---------- */
+/* Per-game rate + replacement-level fill for missed games, never raw totals.
+   Stats come from Sleeper's season aggregate endpoint at load — nothing baked in. */
+var REPL = { QB:13, RB:7, WR1:6, WR2:6, TE:5, DP:4, BASE:5 };
+var STATS = null;          /* player_id -> season stat line */
+var statsSeason = null, statsWeek = null;
+var TEAM_GP = {};          /* abbr -> games the team has played (from TEAM_ totals) */
+
+function loadStats(){
+  fetch("https://api.sleeper.app/v1/state/nfl")
+    .then(function(res){ if(!res.ok) throw new Error("HTTP "+res.status); return res.json(); })
+    .then(function(st){
+      statsSeason = st.season; statsWeek = st.display_week || st.week;
+      return fetch("https://api.sleeper.app/v1/stats/nfl/regular/"+statsSeason);
+    })
+    .then(function(res){ if(!res.ok) throw new Error("HTTP "+res.status); return res.json(); })
+    .then(function(data){
+      STATS = data || {};
+      TEAM_GP = {};
+      Object.keys(TEAM_INFO).forEach(function(abbr){
+        var t = STATS["TEAM_"+abbr];
+        if(t && t.gp) TEAM_GP[abbr] = t.gp;
+      });
+      $("scoringStatus").innerHTML = "Live from Sleeper: <b>"+esc(statsSeason)+" season stats"+(statsWeek ? " through Week "+esc(statsWeek) : "")+"</b> — per-game rates with replacement-level fill for every missed game.";
+      renderLineup();
+    })
+    .catch(function(){
+      $("scoringStatus").textContent = "Season stats couldn't load from Sleeper, so scores are unavailable right now — the draft still works. Reload the page to retry scoring.";
+    });
+}
+
+function fmt1(n){ return (Math.round(n*10)/10).toFixed(1); }
+
+/* Score one filled pick. Returns null until stats are loaded.
+   effPPG is the headline number: (actual points + missed games x replacement) / team games.
+   Under 4 games played, the rate is blended back toward replacement level (small-sample guard). */
+function scoreFor(roleId, pick){
+  if(!STATS || !pick) return null;
+  var teamGP = TEAM_GP[pick.teamAbbr] || 0;
+  if(roleId==="OL"){
+    var t = STATS["TEAM_"+pick.teamAbbr];
+    if(!t || !t.gp) return { pending:true };
+    var gp = t.gp;
+    var ydsPerGame = (t.off_yd||0)/gp;
+    var ydsPerPlay = t.off_yd_per_play ? t.off_yd_per_play/10 : (gp && t.off_yd ? 0 : 0);
+    var sacksPerGame = (t.pass_sack||0)/gp;
+    var score = ydsPerGame/15 + ydsPerPlay*1.5 - sacksPerGame*2;
+    return { isOL:true, gp:gp, effPPG:score, eff:score*gp,
+      detail: fmt1(ydsPerGame)+" off. yds/gm • "+fmt1(ydsPerPlay)+" yds/play • "+fmt1(t.rush_ypa||0)+" rush Y/A • "+fmt1(sacksPerGame)+" sacks allowed/gm — unit rate score, no missed-game fill needed" };
+  }
+  var s = pick.playerId ? STATS[pick.playerId] : null;
+  if(!s) return { pending:true };
+  var raw = (roleId==="DP") ? (s.pts_idp != null ? s.pts_idp : (s.pts_ppr||0)) : (s.pts_ppr||0);
+  var gp = s.gp || 0;
+  var repl = REPL[roleId] || 5;
+  if(!teamGP) teamGP = gp;
+  var missed = Math.max(0, teamGP - gp);
+  var fill = missed * repl;
+  var eff = raw + fill;
+  var effPPG = teamGP>0 ? eff/teamGP : repl;
+  var note = "";
+  if(gp===0){ effPPG = repl; note = "No games played yet — scored at pure replacement level ("+repl+"/gm), not 0"; }
+  else if(gp<4){ effPPG = (effPPG*gp + repl*(4-gp))/4; note = "Small sample ("+gp+" GP) — rate blended toward replacement level"; }
+  return { gp:gp, raw:raw, missed:missed, fill:fill, eff:eff, effPPG:effPPG, repl:repl, note:note,
+    detail: fmt1(raw)+" pts in "+gp+" GP ("+fmt1(gp? raw/gp : 0)+"/gm)"+(missed>0 ? " • "+missed+" missed × "+repl+" replacement = +"+fmt1(fill)+" fill" : " • no missed games")+(note ? " • "+note : "") };
+}
+
+function scoreLineHTML(roleId, pick){
+  var sc = scoreFor(roleId, pick);
+  if(!sc) return "";
+  if(sc.pending) return '<div class="pscore">Score pending — no Sleeper stats found yet</div>';
+  if(sc.isOL) return '<div class="pscore">⭐ '+fmt1(sc.effPPG)+' OL pts/gm <span>• unit rate score</span></div>';
+  return '<div class="pscore">⭐ '+fmt1(sc.effPPG)+' eff. pts/gm <span>• '+sc.gp+' GP'+(sc.missed>0 ? ', '+sc.missed+' missed (filled)' : '')+'</span></div>';
+}
+
+function renderScoring(){
+  var body = $("scoringBody");
+  if(isVsMode()){
+    var p1pts=0, p2pts=0, decided=0, rows="";
+    ROLES.forEach(function(r){
+      var a=vs.lineups.P1[r.id], b=vs.lineups.P2[r.id];
+      if(!a && !b) return;
+      var sa=a?scoreFor(r.id,a):null, sb=b?scoreFor(r.id,b):null;
+      var cls="", badge="";
+      if(sa && sb && !sa.pending && !sb.pending){
+        decided++;
+        if(sa.effPPG > sb.effPPG + 0.05){ p1pts++; cls=" win-p1"; badge=' <span class="win-badge">P1 +1</span>'; }
+        else if(sb.effPPG > sa.effPPG + 0.05){ p2pts++; cls=" win-p2"; badge=' <span class="win-badge p2">P2 +1</span>'; }
+        else badge=' <span class="win-badge" style="background:#9ca3af">Push</span>';
+      }
+      rows += '<div class="score-row'+cls+'"><div class="srole">'+esc(r.id)+'</div>'
+        + '<div class="vs-score-cell"><b>'+(sa ? (sa.pending?"—":fmt1(sa.effPPG)) : "—")+'</b><span>'+(a? esc(a.name):"P1: not drafted")+'</span></div>'
+        + '<div class="vs-score-mid">VS'+badge+'</div>'
+        + '<div class="vs-score-cell"><b>'+(sb ? (sb.pending?"—":fmt1(sb.effPPG)) : "—")+'</b><span>'+(b? esc(b.name):"P2: not drafted")+'</span></div></div>';
+    });
+    if(!rows){ body.innerHTML = '<p class="hint" style="margin:0">Draft a player and their injury-proof score shows up here. Once both players fill the same role, the role point is awarded.</p>'; return; }
+    var t1=teamTotals(vs.lineups.P1), t2=teamTotals(vs.lineups.P2);
+    var lead = !STATS ? "Scores appear once Sleeper's season stats finish loading."
+      : decided===0 ? "Fill the same role on both sides to award the first role point. Totals below add up every scored pick so far."
+      : p1pts===p2pts ? "Role points are tied "+p1pts+"–"+p2pts+" with "+decided+" of 8 roles decided — most role points wins."
+      : (p1pts>p2pts ? "🟡 Player 1" : "🔵 Player 2")+" leads on role points "+Math.max(p1pts,p2pts)+"–"+Math.min(p1pts,p2pts)+" with "+decided+" of 8 roles decided — most role points wins, and one injury can only ever cost one role.";
+    body.innerHTML = rows + '<div class="score-total"><b>Role Points — P1 '+p1pts+' • P2 '+p2pts+' &nbsp;|&nbsp; Total Points — P1 '+fmt1(t1.totalEff)+' • P2 '+fmt1(t2.totalEff)+'</b><span>'+esc(lead)+' Total points = all picks\' effective scores added together.</span></div>';
+    return;
+  }
+  var filled = ROLES.filter(function(r){ return state.lineup[r.id]; });
+  if(!filled.length){ body.innerHTML = '<p class="hint" style="margin:0">Draft a player and their injury-proof score shows up here.</p>'; return; }
+  var totalEff=0, totalPPG=0, scored=0, best=null, rows2="";
+  filled.forEach(function(r){
+    var p=state.lineup[r.id], sc=scoreFor(r.id,p);
+    if(sc && !sc.pending){ totalEff+=sc.eff; totalPPG+=sc.effPPG; scored++; if(!best || sc.effPPG>best.sc.effPPG) best={role:r.id, pick:p, sc:sc}; }
+    rows2 += '<div class="score-row"><div class="srole">'+esc(r.id)+'</div><div><div class="sname">'+esc(p.name)+'</div><div class="sdetail">'+(sc ? (sc.pending ? "No Sleeper season stats found for this pick yet." : esc(sc.detail)) : "Loading season stats…")+'</div></div><div class="seff"><b>'+(sc && !sc.pending ? fmt1(sc.effPPG) : "—")+'</b><span>Eff. pts/gm</span></div></div>';
+  });
+  body.innerHTML = rows2 + '<div class="score-total"><b>Total Points: '+fmt1(totalEff)+'</b><span>'+(best ? "Best pick so far: "+esc(best.pick.name)+" ("+esc(best.role)+") at "+fmt1(best.sc.effPPG)+" eff. pts/gm • " : "")+(scored ? 'Added up from '+scored+' scored pick'+(scored===1?"":"s")+' (avg '+fmt1(totalPPG/scored)+' eff. pts/gm) — missed games already filled at replacement level. Your final total at the end adds up all 8 picks.' : 'Scores appear once Sleeper season stats finish loading.')+'</span></div>';
+}
+
+/* ---------- Rendering ---------- */
+function renderGridInto(el, lineup){
+  el.innerHTML="";
+  ROLES.forEach(function(r){
+    var p=lineup[r.id];
+    var d=document.createElement("div"); d.className="slot-card"+(p?" done":"");
+    if(p){ d.innerHTML='<div class="pos">'+esc(r.id)+' — '+esc(r.label)+'</div><div class="pname">'+esc(p.name)+'</div><div class="pteam">'+esc(p.teamName)+(p.detail ? ' • '+esc(p.detail) : '')+'</div>'+scoreLineHTML(r.id, p); }
+    else { d.innerHTML='<div class="pos">'+esc(r.id)+' — '+esc(r.label)+'</div><div class="empty">Empty — roll to fill</div>'; }
+    el.appendChild(d);
+  });
+}
+
+function renderLineup(){
+  if(isVsMode()){
+    $("soloLineupPanel").classList.add("hidden");
+    $("vsPanel").classList.remove("hidden");
+    renderGridInto($("vsGridP1"), vs.lineups.P1);
+    renderGridInto($("vsGridP2"), vs.lineups.P2);
+    var c1=filledOf(vs.lineups.P1), c2=filledOf(vs.lineups.P2), total=c1+c2, done = total>=16;
+    $("vsScoreP1").textContent = c1+" / 8";
+    $("vsScoreP2").textContent = c2+" / 8";
+    $("vsColP1").className = "vs-col"+(!done && vs.turn==="P1" ? " turn-p1" : "");
+    $("vsColP2").className = "vs-col"+(!done && vs.turn==="P2" ? " turn-p2" : "");
+    $("sbLeftLabel").textContent = "Pick (1 Round)";
+    $("sbMidLabel").textContent = done ? "Draft Complete" : playerLabel(vs.turn)+"'s Turn";
+    $("sbRightLabel").textContent = playerLabel(vs.turn)+" Rerolls";
+    $("roundLabel").textContent = done ? "Complete" : (total+1)+" of 16";
+    $("filledLabel").textContent = "P1 "+c1+"/8 • P2 "+c2+"/8";
+    $("filledBar").style.width = (total/16*100)+"%";
+    $("rerollLabel").textContent = vs.rerolls[vs.turn];
+    var tb=$("turnBanner");
+    tb.classList.remove("hidden");
+    tb.className = "turnbanner"+(vs.turn==="P2" ? " p2" : "");
+    tb.innerHTML = done
+      ? "🏁 Both lineups are full!<small>16 picks, one round — compare the two builds below and settle it in the group chat.</small>"
+      : (vs.turn==="P1" ? "🟡 " : "🔵 ") + esc(playerLabel(vs.turn)) + "'s Turn — Pick " + (total+1) + " of 16<small>One round — picks go back and forth, and a fresh team auto-rolls on every pick. Pass the screen to " + esc(playerLabel(vs.turn)) + ".</small>";
+    renderScoring();
+    return;
+  }
+  $("vsPanel").classList.add("hidden");
+  $("soloLineupPanel").classList.remove("hidden");
+  $("turnBanner").classList.add("hidden");
+  renderGridInto($("lineupGrid"), state.lineup);
+  var c=filledCount();
+  $("sbLeftLabel").textContent = "Round";
+  $("sbMidLabel").textContent = "Spots Filled";
+  $("sbRightLabel").textContent = "Rerolls Left";
+  $("roundLabel").textContent = c>=8 ? "Complete" : (c+1)+" of 8";
+  $("rerollLabel").textContent = state.rerolls;
+  $("filledLabel").textContent = c+" / 8";
+  $("filledBar").style.width = (c/8*100)+"%";
+  renderScoring();
+}
+
+function showTeam(t){
+  $("slotPlaceholder").classList.add("hidden");
+  var v=$("slotTeamView"); v.classList.remove("hidden"); v.style.display="flex";
+  var c=$("slotCirc"); c.textContent=t.abbr; c.style.background=t.color;
+  $("slotTeamName").textContent=t.name;
+  $("slotTeamMeta").textContent=t.meta+" • Live roster via Sleeper";
+}
+
+function rollTeam(isReroll){
+  if(!dataReady || state.rolling) return;
+  if(isVsMode() ? vsTotalFilled()>=16 : filledCount()>=8) return;
+  if(isReroll){
+    if(activeRerolls()<=0){ toast("No rerolls left!"); return; }
+    setActiveRerolls(activeRerolls()-1);
+  }
+  state.selectedRole=null;
+  $("rolePanel").classList.add("hidden"); $("playerPanel").classList.add("hidden");
+  state.rolling=true; $("rollBtn").disabled=true; $("rerollBtn").disabled=true;
+  $("slotBox").classList.add("shake");
+  var last=null, ticks=0, total=16+Math.floor(Math.random()*8);
+  var iv=setInterval(function(){
+    var t; do{ t=TEAMS[Math.floor(Math.random()*TEAMS.length)]; }while(last && t.abbr===last.abbr);
+    last=t; showTeam(t); ticks++;
+    if(ticks>=total){
+      clearInterval(iv); state.rolling=false; state.currentTeam=t;
+      $("slotBox").classList.remove("shake");
+      $("rollBtn").disabled=true; $("rollBtn").textContent="Team Locked In";
+      $("rerollBtn").classList.remove("hidden"); $("rerollBtn").disabled = activeRerolls()<=0;
+      var who = isVsMode() ? playerLabel(vs.turn)+" — " : "";
+      $("rollNote").textContent = activeRerolls()>0 ? who+"Don't love the "+t.name+"? Burn a reroll ("+activeRerolls()+" left) or pick a role below." : who+"No rerolls left — make it work with the "+t.name+".";
+      openRoles();
+      renderLineup();
+      if(mode==="cpu" && vs.turn==="P2"){ $("rerollBtn").disabled=true; $("rollNote").textContent="Computer is on the clock with the "+t.name+"…"; setTimeout(cpuPick, 1100); }
+    }
+  }, 70);
+  renderLineup();
+}
+
+function openRoles(){
+  var t=state.currentTeam; if(!t) return;
+  $("rolePanel").classList.remove("hidden"); $("playerPanel").classList.add("hidden");
+  var lu=activeLineup();
+  if(isVsMode()){
+    $("roleTitle").textContent="Step 2 — "+playerLabel(vs.turn)+"'s pick: "+t.name;
+    $("roleHint").textContent=playerLabel(vs.turn)+" is on the clock. Tap any open role on "+playerLabel(vs.turn)+"'s lineup to see the "+t.name+" players (or unit) available for it, straight from Sleeper's live roster.";
+  } else {
+    $("roleTitle").textContent="Step 2 — "+t.name+": choose a role";
+    $("roleHint").textContent="Tap any open role to see the "+t.name+" players (or unit) available for it, straight from Sleeper's live roster.";
+  }
+  var g=$("rolesGrid"); g.innerHTML="";
+  ROLES.forEach(function(r){
+    var filled=lu[r.id];
+    var b=document.createElement("button"); b.className="role-btn"+(filled?" filled":""); b.disabled=!!filled;
+    b.innerHTML="<b>"+esc(r.id)+"</b><span>"+(filled ? "✓ "+esc(filled.name) : esc(r.label))+"</span>";
+    b.addEventListener("click", function(){ openPlayers(r.id); });
+    g.appendChild(b);
+  });
+  $("rolePanel").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function detailFor(p){
+  var bits=[];
+  if(p.depth_chart_position) bits.push(p.depth_chart_position);
+  else if(p.position) bits.push(p.position);
+  if(p.college) bits.push(p.college);
+  if(p.years_exp != null) bits.push(p.years_exp===0 ? "Rookie" : "Year "+(p.years_exp+1));
+  if(p.injury_status) bits.push("Status: "+p.injury_status);
+  return bits.join(" • ");
+}
+
+function optionsFor(roleId){
+  var t=state.currentTeam, used=usedNames(), out=[];
+  function toOption(p){
+    return { id:p.player_id, name:p.full_name, detail:detailFor(p), number:(p.number!=null && p.number!==0 ? p.number : null), posLabel:p.position||"" };
+  }
+  function pushPlayers(list){
+    var n=0;
+    for(var i=0;i<list.length && n<MAX_OPTIONS;i++){
+      var p=list[i];
+      if(used[p.full_name]) continue;
+      out.push(toOption(p));
+      n++;
+    }
+  }
+  if(roleId==="QB") pushPlayers(t.groups.QB);
+  else if(roleId==="RB") pushPlayers(t.groups.RB);
+  else if(roleId==="WR1") pushPlayers(t.groups.WR);
+  else if(roleId==="WR2") pushPlayers(t.groups.WR);
+  else if(roleId==="TE") pushPlayers(t.groups.TE);
+  else if(roleId==="OL") out.push({ id:"TEAM_"+t.abbr, name:t.olName, detail:"Full offensive line unit — all five starters as a single pick • Sleeper roster for "+t.abbr, number:null, posLabel:"OL", numbers:t.groups.OL.slice(0,6).map(function(p){ return (p.number!=null && p.number!==0) ? p.number : null; }) });
+  else if(roleId==="BASE") out.push({ id:t.abbr, name:t.defName, detail:"Team defense unit • Sleeper DEF listing for "+t.abbr, number:null, posLabel:"DEF", numbers:t.groups.DP.slice(0,11).map(function(p){ return (p.number!=null && p.number!==0) ? p.number : null; }) });
+  else if(roleId==="DP") pushPlayers(t.groups.DP);
+  return out;
+}
+
+function openPlayers(roleId){
+  if(mode==="cpu" && vs.turn==="P2") return;
+  state.selectedRole=roleId;
+  var role=ROLES.filter(function(r){return r.id===roleId;})[0];
+  var opts=optionsFor(roleId);
+  $("rolePanel").classList.add("hidden"); $("playerPanel").classList.remove("hidden");
+  $("playerTitle").textContent = isVsMode()
+    ? "Step 3 — "+playerLabel(vs.turn)+": "+state.currentTeam.name+" "+role.label
+    : "Step 3 — "+state.currentTeam.name+" "+role.label;
+  var hint;
+  if(!opts.length) hint = "No available option for this role on this team — go back and pick another role.";
+  else if(roleId==="OL") hint = "The offensive line comes as a whole — all five starters as one unit pick, not a single lineman. Tap the card to lock it in. There's no undo.";
+  else if(isVsMode()) hint = "Tap a card to lock them into "+playerLabel(vs.turn)+"'s "+roleId+" spot — then the pick passes to the other player with a fresh team roll. There's no undo.";
+  else hint = "Tap a card to lock them into your "+roleId+" spot. There's no undo — choose wisely.";
+  $("playerHint").textContent = hint;
+  var g=$("playersGrid"); g.innerHTML="";
+  opts.forEach(function(o){
+    var b=document.createElement("button"); b.className="player";
+    var right = o.number!=null ? '<div class="jersey"><b>#'+esc(o.number)+'</b><span>'+esc(o.posLabel)+'</span></div>' : '<div class="jersey"><b>'+esc(o.posLabel)+'</b><span>&nbsp;</span></div>';
+    var scPrev = scoreFor(roleId, { playerId:(o.id!=null?String(o.id):null), teamAbbr:state.currentTeam.abbr });
+    var scoreBit = (scPrev && !scPrev.pending) ? '<small style="color:var(--text)">⭐ '+fmt1(scPrev.effPPG)+' eff. pts/gm (injury-proof)'+(scPrev.isOL ? ' — unit rate score' : ' • '+scPrev.gp+' GP'+(scPrev.missed>0 ? ', '+scPrev.missed+' missed filled at replacement' : ''))+'</small>' : '';
+    b.innerHTML='<div class="avatar" style="background:'+state.currentTeam.color+'">'+esc(initials(o.name))+'</div><div><b>'+esc(o.name)+'</b><small>'+esc(o.detail)+'</small>'+scoreBit+'</div>'+right;
+    b.addEventListener("click", function(){ pickPlayer(roleId, o); });
+    g.appendChild(b);
+  });
+  $("playerPanel").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function cpuPick(){
+  if(mode!=="cpu" || vs.turn!=="P2" || !state.currentTeam || state.rolling) return;
+  var lu=vs.lineups.P2, best=null;
+  ROLES.forEach(function(r){
+    if(lu[r.id]) return;
+    optionsFor(r.id).forEach(function(o){
+      var sc=scoreFor(r.id, { playerId:(o.id!=null?String(o.id):null), teamAbbr:state.currentTeam.abbr });
+      var val=(sc && !sc.pending) ? sc.effPPG : -1;
+      if(!best || val>best.val) best={ roleId:r.id, option:o, val:val };
+    });
+  });
+  if(best) pickPlayer(best.roleId, best.option);
+}
+
+function pickPlayer(roleId, o){
+  activeLineup()[roleId]={ name:o.name, detail:o.posLabel||"", teamName:state.currentTeam.name, teamAbbr:state.currentTeam.abbr, playerId:(o.id!=null ? String(o.id) : null), number:(o.number!=null ? o.number : null), numbers:o.numbers||null };
+  state.currentTeam=null; state.selectedRole=null;
+  $("playerPanel").classList.add("hidden"); $("rolePanel").classList.add("hidden");
+  $("rerollBtn").classList.add("hidden");
+  if(isVsMode()){
+    toast(playerLabel(vs.turn)+": "+o.name+" locked in at "+roleId+"!");
+    if(vsTotalFilled()>=16){ renderLineup(); vsFinish(); return; }
+    /* pass the pick: switch player, and the team auto-rolls for the next pick */
+    vs.turn = vs.turn==="P1" ? "P2" : "P1";
+    renderLineup();
+    $("slotTeamView").classList.add("hidden"); $("slotTeamView").style.display="none";
+    $("slotPlaceholder").classList.remove("hidden");
+    $("slotPlaceholder").innerHTML = "<b>"+esc(playerLabel(vs.turn))+"</b> is up — pick "+(vsTotalFilled()+1)+" of 16. Rolling a fresh team automatically…";
+    $("rollBtn").disabled=true; $("rollBtn").textContent="Rolling…";
+    $("rollNote").textContent=defaultRollNote();
+    window.scrollTo({top:0, behavior:"smooth"});
+    scheduleAutoRoll(650);
+    return;
+  }
+  toast(o.name+" locked in at "+roleId+"!");
+  renderLineup();
+  if(filledCount()>=8){ finish(); return; }
+  /* auto-roll the next round — no button press needed */
+  $("slotTeamView").classList.add("hidden"); $("slotTeamView").style.display="none";
+  $("slotPlaceholder").classList.remove("hidden");
+  $("slotPlaceholder").innerHTML = filledCount()+" of 8 spots filled. Rolling your Round "+(filledCount()+1)+" team automatically…";
+  $("rollBtn").disabled=true; $("rollBtn").textContent="Rolling…";
+  $("rollNote").textContent=defaultRollNote();
+  window.scrollTo({top:0, behavior:"smooth"});
+  scheduleAutoRoll(650);
+}
+
+function vsFinish(){
+  renderGridInto($("vsFinalP1"), vs.lineups.P1);
+  renderGridInto($("vsFinalP2"), vs.lineups.P2);
+  var teamsUsed={};
+  ["P1","P2"].forEach(function(p){ ROLES.forEach(function(r){ var pl=vs.lineups[p][r.id]; if(pl) teamsUsed[pl.teamAbbr]=true; }); });
+  var rp1=0, rp2=0, rDecided=0;
+  ROLES.forEach(function(r){
+    var sa=scoreFor(r.id, vs.lineups.P1[r.id]), sb=scoreFor(r.id, vs.lineups.P2[r.id]);
+    if(sa && sb && !sa.pending && !sb.pending){ rDecided++; if(sa.effPPG>sb.effPPG+0.05) rp1++; else if(sb.effPPG>sa.effPPG+0.05) rp2++; }
+  });
+  var vt1=teamTotals(vs.lineups.P1), vt2=teamTotals(vs.lineups.P2);
+  $("vsTotalP1").textContent = STATS ? fmt1(vt1.totalEff) : "—";
+  $("vsTotalP2").textContent = STATS ? fmt1(vt2.totalEff) : "—";
+  $("vsTotalP1Sub").textContent = STATS ? ("All "+vt1.scored+" scored picks added up • avg "+(vt1.scored?fmt1(vt1.totalPPG/vt1.scored):"0.0")+" eff. pts/gm • Role points: "+rp1) : "Stats didn't load — no total this time";
+  $("vsTotalP2Sub").textContent = STATS ? ("All "+vt2.scored+" scored picks added up • avg "+(vt2.scored?fmt1(vt2.totalPPG/vt2.scored):"0.0")+" eff. pts/gm • Role points: "+rp2) : "Stats didn't load — no total this time";
+  $("vsTotalsMid").innerHTML = STATS ? (vt1.totalEff>vt2.totalEff+0.05 ? "P1 LEADS<br>ON TOTAL" : vt2.totalEff>vt1.totalEff+0.05 ? "P2 LEADS<br>ON TOTAL" : "TIED<br>ON TOTAL") : "TOTAL<br>POINTS";
+  $("vsVerdict").textContent = STATS
+    ? (rp1===rp2
+        ? "Final totals added up: Player 1 "+fmt1(vt1.totalEff)+" total points, Player 2 "+fmt1(vt2.totalEff)+" total points. It's a draw on injury-proof role points, "+rp1+"–"+rp2+" across "+rDecided+" decided roles — per-game rates with replacement fill, so neither side got screwed by an injury. Settle the tie in the group chat."
+        : (rp1>rp2 ? "🟡 Player 1" : "🔵 Player 2")+" wins the injury-proof scoring "+Math.max(rp1,rp2)+"–"+Math.min(rp1,rp2)+" on role points. Final totals added up: Player 1 "+fmt1(vt1.totalEff)+" total points vs Player 2 "+fmt1(vt2.totalEff)+" total points — each role scored head-to-head on per-game rate with missed games filled at replacement level, so no single injury swung the matchup. Both lineups were built live from Sleeper's rosters across "+Object.keys(teamsUsed).length+" rolled teams.")
+    : "Sixteen picks, one round, back and forth on one screen — both lineups built live from Sleeper's current rosters, drawn from "+Object.keys(teamsUsed).length+" different rolled teams. Season stats didn't load, so there's no scored winner or total this time — argue it out in the group chat.";
+  $("vsFinalPanel").classList.remove("hidden");
+  prepareSim("vs");
+  $("rollBtn").disabled=true; $("rollBtn").textContent="Draft Complete";
+  $("slotPlaceholder").classList.add("hidden");
+  var v=$("slotTeamView"); v.classList.remove("hidden"); v.style.display="flex";
+  var c=$("slotCirc"); c.textContent="VS"; c.style.background="#111827"; c.style.fontSize="20px";
+  $("slotTeamName").textContent="Player 1 vs Player 2"; $("slotTeamMeta").textContent="16 of 16 picks made • Live Sleeper rosters";
+  $("vsFinalPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function finish(){
+  var names = ROLES.map(function(r){ return state.lineup[r.id]; }).filter(Boolean);
+  var teamsUsed = {};
+  names.forEach(function(p){ teamsUsed[p.teamAbbr]=true; });
+  $("finalRecord").textContent="17-0?";
+  $("finalTitle").textContent="Your Undefeated Build";
+  var tt=teamTotals(state.lineup);
+  var totEff=tt.totalEff, anyScore=tt.scored>0;
+  var totBox=$("finalTotalBox");
+  if(anyScore){
+    totBox.classList.remove("hidden");
+    $("finalTotal").textContent = fmt1(totEff);
+    $("finalTotalSub").textContent = "All "+tt.scored+" picks added up • Average "+fmt1(tt.scored? tt.totalPPG/tt.scored : 0)+" eff. pts/gm per pick — per-game rates with every missed game filled at replacement level.";
+  } else {
+    totBox.classList.add("hidden");
+  }
+  $("finalVerdict").textContent = anyScore
+    ? "Eight spots filled from "+Object.keys(teamsUsed).length+" different rolled teams, every player pulled live from Sleeper's current rosters. Your total is "+fmt1(totEff)+" points — all 8 injury-proof scores added together (per-game rates with every missed game filled at replacement level, so injuries didn't tank the number). Copy the lineup and let your group chat argue whether it really runs the table."
+    : "Eight spots filled from "+Object.keys(teamsUsed).length+" different rolled teams, every player pulled live from Sleeper's current rosters. Season stats didn't load, so there's no total points this time — copy the lineup and let your group chat decide.";
+  $("finalPanel").classList.remove("hidden");
+  prepareSim("solo");
+  $("rollBtn").disabled=true; $("rollBtn").textContent="Team Complete";
+  $("slotPlaceholder").classList.add("hidden");
+  var v=$("slotTeamView"); v.classList.remove("hidden"); v.style.display="flex";
+  $("slotCirc").textContent="17-0"; $("slotCirc").style.background="#111827"; $("slotCirc").style.fontSize="14px";
+  $("slotTeamName").textContent="Your Final Team"; $("slotTeamMeta").textContent="8 of 8 spots filled • Live Sleeper rosters";
+  $("finalPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function resetGame(){
+  stopSim();
+  ROLES.forEach(function(r){ state.lineup[r.id]=null; vs.lineups.P1[r.id]=null; vs.lineups.P2[r.id]=null; });
+  state.currentTeam=null; state.selectedRole=null; state.rerolls=2; state.rolling=false;
+  vs.turn="P1"; vs.rerolls.P1=2; vs.rerolls.P2=2;
+  $("finalPanel").classList.add("hidden"); $("vsFinalPanel").classList.add("hidden");
+  $("finalTotalBox").classList.add("hidden");
+  $("rolePanel").classList.add("hidden"); $("playerPanel").classList.add("hidden");
+  $("rerollBtn").classList.add("hidden");
+  var c0=$("slotCirc"); c0.style.fontSize="20px";
+  $("slotTeamView").classList.add("hidden"); $("slotTeamView").style.display="none";
+  $("slotPlaceholder").classList.remove("hidden");
+  $("slotPlaceholder").innerHTML = defaultPlaceholder();
+  $("rollBtn").disabled=true; $("rollBtn").textContent = dataReady ? "Rolling…" : "🎲 Roll Team";
+  $("rollNote").textContent = defaultRollNote();
+  renderLineup(); window.scrollTo({top:0, behavior:"smooth"});
+  scheduleAutoRoll(500);
+}
+
+function setMode(newMode){
+  if(newMode===mode) return;
+  mode=newMode;
+  $("modeHint").textContent = mode==="cpu"
+    ? "VS Computer: you pick first, then the Computer answers from its own fresh roll, always taking the best-scoring player available for an open role. 16 picks total, role points decide the winner, total shown alongside."
+    : isVsMode()
+    ? "VS: two players, one screen, one round. Player 1 and Player 2 alternate picks — 16 total — and a fresh team auto-rolls at the start of every pick. Each player fills their own 8 spots and gets their own 2 rerolls."
+    : "Solo: 8 rounds, a team auto-rolls at the start of every round — no button press needed. Switching modes starts a fresh game.";
+  resetGame();
+  toast(mode==="cpu" ? "VS Computer — you pick first!" : isVsMode() ? "VS mode — Player 1 picks first!" : "Solo mode — good luck going 17-0!");
+}
+
+$("modeSelect").addEventListener("change", function(){ setMode(this.value); });
+$("rollBtn").addEventListener("click", function(){ rollTeam(false); });
+$("rerollBtn").addEventListener("click", function(){ rollTeam(true); });
+$("retryBtn").addEventListener("click", loadData);
+$("backBtn").addEventListener("click", openRoles);
+$("againBtn").addEventListener("click", resetGame);
+$("againVsBtn").addEventListener("click", resetGame);
+$("copyVsBtn").addEventListener("click", function(){
+  var lines=["🏈 17-0 VS DRAFT — PLAYER 1 vs PLAYER 2 🏈",""];
+  var crp={P1:0,P2:0};
+  ROLES.forEach(function(r){
+    var sa=scoreFor(r.id, vs.lineups.P1[r.id]), sb=scoreFor(r.id, vs.lineups.P2[r.id]);
+    if(sa && sb && !sa.pending && !sb.pending){ if(sa.effPPG>sb.effPPG+0.05) crp.P1++; else if(sb.effPPG>sa.effPPG+0.05) crp.P2++; }
+  });
+  ["P1","P2"].forEach(function(p){
+    lines.push("— "+playerLabel(p).toUpperCase()+" —");
+    ROLES.forEach(function(r){ var pl=vs.lineups[p][r.id]; var sc=pl?scoreFor(r.id,pl):null; lines.push(r.id+": "+(pl? pl.name+" ("+pl.teamName+")"+(sc && !sc.pending ? " — "+fmt1(sc.effPPG)+" eff. pts/gm" : "") : "—")); });
+    var pt=teamTotals(vs.lineups[p]);
+    if(STATS) lines.push(playerLabel(p)+" TOTAL POINTS: "+fmt1(pt.totalEff)+" (all "+pt.scored+" picks added up)");
+    lines.push("");
+  });
+  if(STATS) lines.push("Injury-proof role points: P1 "+crp.P1+" • P2 "+crp.P2+" • Total points: P1 "+fmt1(teamTotals(vs.lineups.P1).totalEff)+" vs P2 "+fmt1(teamTotals(vs.lineups.P2).totalEff)+" (per-game rate + replacement fill for missed games, "+(statsSeason||"")+" Sleeper stats)");
+  lines.push("Built from live Sleeper rosters"+(loadedAt ? " loaded "+loadedAt.toLocaleString() : ""));
+  var txt=lines.join("\n");
+  function done(){ toast("Both lineups copied — paste them anywhere!"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, function(){ fallback(); }); } else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy failed — screenshot the lineups instead!"); } document.body.removeChild(ta); }
+});
+$("copyBtn").addEventListener("click", function(){
+  var lines=["🏈 MY 17-0 TEAM BUILD 🏈",""];
+  var cTot=0;
+  ROLES.forEach(function(r){ var p=state.lineup[r.id]; var sc=p?scoreFor(r.id,p):null; if(sc && !sc.pending) cTot+=sc.eff; lines.push(r.id+": "+(p? p.name+" ("+p.teamName+")"+(sc && !sc.pending ? " — "+fmt1(sc.effPPG)+" eff. pts/gm ("+sc.gp+" GP"+(sc.missed>0 ? ", "+sc.missed+" missed filled" : "")+")" : "") : "—")); });
+  if(STATS) lines.push("TOTAL POINTS: "+fmt1(cTot)+" (all 8 picks added up — injury-proof: per-game rate + replacement fill for missed games)");
+  lines.push(""); lines.push("Built from live Sleeper rosters"+(loadedAt ? " loaded "+loadedAt.toLocaleString() : ""));
+  var txt=lines.join("\n");
+  function done(){ toast("Lineup copied — paste it anywhere!"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, function(){ fallback(); }); } else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Copy failed — screenshot your lineup instead!"); } document.body.removeChild(ta); }
+});
+
+/* ================= GAME SIM: circles, jersey numbers, plays & routes =================
+   Offense attacks UP the field. Players are circles with their jersey number inside;
+   routes are drawn before the snap, then the circles run them. Team strength comes
+   from the same injury-proof projected scores used in drafting (eff. pts/gm), with
+   game-day form + turnovers + big plays giving the underdog a small upset chance. */
+var SIM = null, simRaf = null, simLastTs = 0;
+var SIM_DEFAULTS = { QB:16, RB:12, WR1:12, WR2:10, TE:8, OL:26, BASE:6, DP:7 };
+var SIM_FALLBACK_NUM = { QB:7, RB:22, WR1:11, WR2:13, TE:87, DP:24 };
+function simClamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function simRand(lo, hi){ return lo + Math.random() * (hi - lo); }
+function simGauss(){ var u = 0, v = 0; while(!u) u = Math.random(); while(!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function simPick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+function simLast(name){ var p = String(name || "").replace(/\s+(Jr\.|Sr\.|II|III|IV)$/, "").split(" "); return p[p.length - 1]; }
+function simEff(role, pick){
+  var sc = pick ? scoreFor(role, pick) : null;
+  return (sc && !sc.pending) ? sc.effPPG : SIM_DEFAULTS[role];
+}
+function simRatings(lineup){
+  var per = {}, off = 0, def = 0;
+  ROLES.forEach(function(r){ per[r.id] = simEff(r.id, lineup[r.id]); });
+  ["QB","RB","WR1","WR2","TE","OL"].forEach(function(k){ off += per[k]; });
+  def = per.BASE + per.DP;
+  return { per:per, off:off, def:def, total:off + def };
+}
+function simMakePick(p, team){
+  return { name:p.full_name, detail:p.position || "", teamName:team.name, teamAbbr:team.abbr,
+    playerId:String(p.player_id), number:(p.number != null && p.number !== 0 ? p.number : null), numbers:null };
+}
+function simBest(list, role, team, n){
+  var scored = list.slice(0, 8).map(function(p){ var pk = simMakePick(p, team); return { pick:pk, eff:simEff(role, pk) }; });
+  scored.sort(function(a, b){ return b.eff - a.eff; });
+  return scored.slice(0, n).map(function(s){ return s.pick; });
+}
+function simUnitPick(name, team, posLabel, players, n){
+  return { name:name, detail:posLabel, teamName:team.name, teamAbbr:team.abbr,
+    playerId:(posLabel === "OL" ? "TEAM_" + team.abbr : team.abbr), number:null,
+    numbers:players.slice(0, n).map(function(p){ return (p.number != null && p.number !== 0) ? p.number : null; }) };
+}
+function buildOpponentLineup(team){
+  var wrs = simBest(team.groups.WR, "WR1", team, 2);
+  return {
+    QB: simBest(team.groups.QB, "QB", team, 1)[0] || null,
+    RB: simBest(team.groups.RB, "RB", team, 1)[0] || null,
+    WR1: wrs[0] || null, WR2: wrs[1] || null,
+    TE: simBest(team.groups.TE, "TE", team, 1)[0] || null,
+    OL: simUnitPick(team.olName, team, "OL", team.groups.OL, 6),
+    BASE: simUnitPick(team.defName, team, "DEF", team.groups.DP, 11),
+    DP: simBest(team.groups.DP, "DP", team, 1)[0] || null
+  };
+}
+function simTeamObj(name, short, color, lineup){
+  var r = simRatings(lineup);
+  return { name:name, short:short, color:color, lineup:lineup, per:r.per, off:r.off, def:r.def, total:r.total };
+}
+function simInitStats(team){
+  var out = {};
+  ROLES.forEach(function(r){
+    var p = team.lineup[r.id];
+    out[r.id] = { role:r.id, name:p ? p.name : r.id, number:(p && p.number != null ? p.number : (SIM_FALLBACK_NUM[r.id] || null)),
+      proj:team.per[r.id], att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
+      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0 };
+  });
+  return out;
+}
+function prepareSim(kind){
+  stopSimAnimation();
+  var a, b;
+  if(kind === "vs"){
+    a = simTeamObj("Player 1", "P1", "#ffc72c", vs.lineups.P1);
+    b = simTeamObj("Player 2", "P2", "#38bdf8", vs.lineups.P2);
+  } else {
+    a = simTeamObj("Your Team", "YOU", "#ffc72c", state.lineup);
+    var opp = TEAMS.length ? simPick(TEAMS) : null;
+    if(!opp) return;
+    b = simTeamObj(opp.name, opp.abbr, opp.color, buildOpponentLineup(opp));
+  }
+  var margin = simClamp((a.total - b.total) * 0.55, -18, 18);
+  var probA = simClamp(1 / (1 + Math.exp(-margin / 7)), 0.10, 0.90);
+  SIM = { kind:kind, teams:[a, b], margin:margin, probA:probA,
+    proj:[Math.max(3, Math.round(21 + margin / 2)), Math.max(3, Math.round(21 - margin / 2))],
+    poss:0, opening:0, q:1, clock:600, ballOn:25, down:1, toGo:10, score:[0, 0],
+    stats:[simInitStats(a), simInitStats(b)], log:[], plays:0, form:[0, 0],
+    started:false, running:false, paused:false, over:false, play:null, preview:null,
+    phase:"idle", playT:0, pauseT:0, camY:7 };
+  $("simPanel").classList.remove("hidden");
+  $("simNewOppBtn").classList.toggle("hidden", kind !== "solo");
+  SIM.preview = createSimPlay();
+  renderSimAll();
+  simBanner("Matchup set — offense attacks upward",
+    a.name + " vs " + b.name + ". Press Start Sim and watch the circles run their routes.");
+}
+function stopSimAnimation(){ if(simRaf) cancelAnimationFrame(simRaf); simRaf = null; }
+function stopSim(){
+  stopSimAnimation();
+  SIM = null;
+  var p = $("simPanel"); if(p) p.classList.add("hidden");
+}
+function simClockText(){
+  var m = Math.floor(Math.max(0, SIM.clock) / 60), s = Math.floor(Math.max(0, SIM.clock) % 60);
+  return (SIM.q > 4 ? "OT" : "Q" + SIM.q) + " " + m + ":" + (s < 10 ? "0" : "") + s;
+}
+function simBallText(){
+  if(SIM.ballOn < 50) return "ball on own " + Math.round(SIM.ballOn);
+  if(SIM.ballOn === 50) return "ball at midfield";
+  return "ball on opp " + Math.round(100 - SIM.ballOn);
+}
+function simDownText(){
+  var d = ["1st", "2nd", "3rd", "4th"][SIM.down - 1] || (SIM.down + "th");
+  var dist = (SIM.toGo >= 100 - SIM.ballOn) ? "Goal" : Math.max(1, Math.round(SIM.toGo));
+  return d + " & " + dist + " • " + simBallText();
+}
+function simBanner(small, big){
+  $("simBanner").innerHTML = "<small>" + esc(small) + "</small>" + esc(big);
+}
+function simLogAdd(text, isScore){
+  SIM.log.unshift({ when:simClockText() + " • " + SIM.teams[SIM.poss].short, text:text, score:!!isScore });
+  if(SIM.log.length > 220) SIM.log.length = 220;
+}
+function simStatLine(st){
+  if(st.role === "QB") return st.att ? (st.comp + "/" + st.att + ", " + st.passYds + " pass yds, " + st.passTD + " TD, " + st.ints + " INT" + (st.car ? " • " + st.car + " car, " + st.rushYds + " rush yds" + (st.rushTD ? ", " + st.rushTD + " rush TD" : "") : "")) : "—";
+  if(st.role === "RB") return (st.car || st.tgt) ? (st.car + " car, " + st.rushYds + " yds, " + st.rushTD + " TD" + (st.tgt ? " • " + st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds" : "")) : "—";
+  if(st.role === "WR1" || st.role === "WR2" || st.role === "TE") return st.tgt ? (st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds, " + st.recTD + " TD" + (st.car ? " • " + st.car + " car, " + st.rushYds + " yds" : "")) : "—";
+  if(st.role === "OL") return SIM.started ? ("Unit: " + st.sacks + " sack" + (st.sacks === 1 ? "" : "s") + " allowed") : "Full unit (6 circles)";
+  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s")) : "Full unit (11 circles)";
+  if(st.role === "DP") return SIM.started ? (st.tackles + " tackles, " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s")) : "Star defender ★";
+  return "—";
+}
+function renderSimBox(){
+  var html = "";
+  SIM.teams.forEach(function(team, ti){
+    html += "<h3>" + (ti === 0 ? "🟡 " : "🔵 ") + esc(team.name) + " — numbers box</h3><table><thead><tr><th>#</th><th>Player</th><th>Proj</th><th>Sim line</th></tr></thead><tbody>";
+    ROLES.forEach(function(r){
+      var st = SIM.stats[ti][r.id];
+      var num = st.number != null ? "#" + st.number : (r.id === "OL" ? "OL×6" : "DEF×11");
+      html += "<tr><td class='num'>" + esc(num) + "</td><td><b>" + esc(r.id) + "</b> " + esc(st.name) + "</td><td>" + fmt1(st.proj) + "</td><td class='line'>" + esc(simStatLine(st)) + "</td></tr>";
+    });
+    html += "</tbody></table>";
+  });
+  $("simBox").innerHTML = html;
+}
+function renderSimAll(){
+  if(!SIM || SIM.quiet) return;
+  var a = SIM.teams[0], b = SIM.teams[1];
+  var fav = SIM.probA >= 0.5 ? a : b;
+  var upsetPct = Math.round((SIM.probA >= 0.5 ? 1 - SIM.probA : SIM.probA) * 100);
+  $("simProj").innerHTML =
+    "<div>Projected: <b>" + esc(a.short) + " " + SIM.proj[0] + " — " + SIM.proj[1] + " " + esc(b.short) + "</b></div>" +
+    "<div>Win chance: <b>" + esc(a.short) + " " + Math.round(SIM.probA * 100) + "%</b> • " + esc(b.short) + " " + Math.round((1 - SIM.probA) * 100) + "%</div>" +
+    "<div>🚨 Upset chance for " + esc(fav === a ? b.short : a.short) + ": <b>" + upsetPct + "%</b></div>" +
+    "<div>Projected strength: " + esc(a.short) + " " + fmt1(a.total) + " • " + esc(b.short) + " " + fmt1(b.total) + " eff. pts/gm</div>";
+  $("simNameA").textContent = a.name; $("simNameB").textContent = b.name;
+  $("simScoreA").textContent = SIM.score[0]; $("simScoreB").textContent = SIM.score[1];
+  $("simPossA").textContent = (!SIM.over && SIM.poss === 0) ? "🏈" : "";
+  $("simPossB").textContent = (!SIM.over && SIM.poss === 1) ? "🏈" : "";
+  $("simClock").textContent = SIM.over ? "FINAL" : simClockText();
+  $("simDown").textContent = SIM.over ? "Game over" : (SIM.teams[SIM.poss].name + " ball • " + simDownText());
+  renderSimBox();
+  $("simLog").innerHTML = SIM.log.length
+    ? SIM.log.map(function(e){ return "<div" + (e.score ? " class='score-play'" : "") + "><span class='when'>" + esc(e.when) + "</span>" + esc(e.text) + "</div>"; }).join("")
+    : "<div>Plays will show up here once the sim kicks off.</div>";
+  $("simStartBtn").textContent = SIM.over ? "↻ Re-Sim This Matchup"
+    : !SIM.started ? "▶ Start Sim"
+    : SIM.paused ? "▶ Resume" : "⏸ Pause";
+  drawSim(SIM.play ? SIM.playT : SIM.preview ? 0 : 1);
+}
+function simAdv(poss){
+  var me = SIM.teams[poss], op = SIM.teams[1 - poss];
+  return simClamp((me.off - op.off) * 0.045 + (me.def - op.def) * 0.16 + (SIM.form[poss] - SIM.form[1 - poss]), -1.15, 1.15);
+}
+var SIM_ROUTES = {
+  go:[[0,7],[1,15],[1,25]], post:[[0,8],[7,16],[9,22]], corner:[[0,7],[-3,13],[-4,18]],
+  slant:[[0,3],[5,6],[8,9]], dig:[[0,7],[9,10],[13,11]], curl:[[0,10],[1,8]],
+  out:[[0,6],[-3,8]], comeback:[[0,12],[-2,10]], seam:[[0,7],[2,15],[2,21]],
+  cross:[[6,4],[13,6],[18,7]], flat:[[-5,0],[-8,2]], wheel:[[-6,0],[-8,7],[-7,15]],
+  screen:[[2,-1],[3,0]], angle:[[-3,2],[3,5]], block:[[0,1]]
+};
+var SIM_PASS_PLAYS = [
+  { name:"Shotgun • Four Verticals", routes:{WR1:"go",WR2:"go",TE:"seam",RB:"flat"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[13,26] },
+  { name:"Play Action • Deep Post", routes:{WR1:"post",WR2:"go",TE:"cross",RB:"block"}, w:{WR1:4,WR2:2,TE:2}, depth:[14,28] },
+  { name:"Shotgun • Slant-Flat", routes:{WR1:"slant",WR2:"curl",TE:"flat",RB:"flat"}, w:{WR1:4,WR2:2,TE:1,RB:2}, depth:[4,10] },
+  { name:"Trips • Curl-Out", routes:{WR1:"curl",WR2:"out",TE:"seam",RB:"angle"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[6,12] },
+  { name:"Empty • Mesh Crossers", routes:{WR1:"cross",WR2:"cross",TE:"curl",RB:"wheel"}, w:{WR1:3,WR2:3,TE:2,RB:2}, depth:[5,12] },
+  { name:"Play Action • Bootleg", routes:{WR1:"go",WR2:"dig",TE:"flat",RB:"flat"}, w:{WR1:2,WR2:2,TE:3,RB:1}, depth:[6,16] },
+  { name:"Shotgun • Bubble Screen", routes:{WR1:"screen",WR2:"go",TE:"block",RB:"flat"}, w:{WR1:5,WR2:1,RB:1}, depth:[-1,3], screen:true },
+  { name:"Shotgun • Dig & Comeback", routes:{WR1:"dig",WR2:"comeback",TE:"seam",RB:"flat"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[8,16] },
+  { name:"Pistol • Wheel Route", routes:{WR1:"go",WR2:"slant",TE:"curl",RB:"wheel"}, w:{WR1:2,WR2:2,TE:1,RB:4}, depth:[10,22] },
+  { name:"Shotgun • Corner & Seam", routes:{WR1:"corner",WR2:"post",TE:"seam",RB:"angle"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[11,22] }
+];
+var SIM_RUN_PLAYS = [
+  { name:"I-Form • Inside Zone", carrier:"RB", gap:24, verb:"up the middle" },
+  { name:"Pistol • Counter", carrier:"RB", gap:31, verb:"on the counter" },
+  { name:"Shotgun • Outside Stretch", carrier:"RB", gap:40, verb:"around the right edge" },
+  { name:"I-Form • Power", carrier:"RB", gap:29, verb:"behind the right guard" },
+  { name:"Shotgun • QB Draw", carrier:"QB", gap:26.65, verb:"on the QB draw" },
+  { name:"Jet Sweep", carrier:"WR1", gap:44, verb:"on the jet sweep" },
+  { name:"Shotgun • HB Draw", carrier:"RB", gap:25, verb:"on the draw" }
+];
+function simRoutePoints(kind, startX, ballOn, scaleDy){
+  var inward = startX < 26.65 ? 1 : -1;
+  return (SIM_ROUTES[kind] || SIM_ROUTES.go).map(function(pt){
+    return [simClamp(startX + inward * pt[0], 2, 51.3), ballOn + pt[1] * (scaleDy || 1)];
+  });
+}
+function simActor(role, label, num, color, side, x, y, path, opts){
+  opts = opts || {};
+  return { role:role, label:label, num:num, color:color, side:side, x:x, y:y,
+    path:[[x, y]].concat(path || []), speed:opts.speed || 1, delay:opts.delay || 0,
+    big:!!opts.big, route:!!opts.route, star:!!opts.star, showLabel:!!opts.showLabel };
+}
+function simTextColor(hex){
+  var c = String(hex || "#333333").replace("#", "");
+  if(c.length !== 6) return "#ffffff";
+  var r = parseInt(c.slice(0, 2), 16), g = parseInt(c.slice(2, 4), 16), b = parseInt(c.slice(4, 6), 16);
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? "#111827" : "#ffffff";
+}
+function createSimPlay(){
+  var poss = SIM.poss, me = SIM.teams[poss], op = SIM.teams[1 - poss];
+  var ballOn = SIM.ballOn, adv = simAdv(poss);
+  var diff = SIM.score[poss] - SIM.score[1 - poss];
+  var late = SIM.q >= 4 && SIM.clock < 150;
+  var play = { poss:poss, q:SIM.q, clock:SIM.clock, ballOn:ballOn, down:SIM.down, toGo:SIM.toGo,
+    kind:"run", name:"", targetRole:null, carrierRole:null, gain:0, outcome:"run",
+    text:"", clockUse:40, actors:[], ball:{ mode:"none" }, endPt:[26.65, ballOn], catchPt:null, depth:0 };
+
+  /* Victory formation */
+  if(SIM.q === 4 && diff > 0 && SIM.clock <= 55 && SIM.down < 4){
+    play.kind = "kneel"; play.outcome = "kneel"; play.name = "Victory Formation • Kneel";
+    play.gain = -1; play.clockUse = SIM.clock; play.carrierRole = "QB";
+    play.text = simLast(me.lineup.QB.name) + " takes a knee — " + me.name + " are running out the clock.";
+    buildSimActors(play); return play;
+  }
+  /* Fourth down decisions */
+  if(SIM.down === 4){
+    var goForIt = (SIM.toGo <= 2 && ballOn >= 45) || (late && diff < 0) || (SIM.q > 4);
+    if(!goForIt && ballOn >= 58){
+      var dist = Math.round(100 - ballOn + 17);
+      var pGood = simClamp(0.97 - Math.max(0, dist - 30) * 0.018, 0.35, 0.97);
+      play.kind = "fg"; play.name = "Field Goal Attempt • " + dist + " yards";
+      play.outcome = Math.random() < pGood ? "fg-good" : "fg-miss";
+      play.clockUse = 12;
+      play.text = play.outcome === "fg-good"
+        ? "The " + dist + "-yard field goal is GOOD for " + me.name + "."
+        : "The " + dist + "-yard field goal is NO GOOD — " + op.name + " take over.";
+      buildSimActors(play); return play;
+    }
+    if(!goForIt){
+      var net = Math.round(simRand(36, 49));
+      play.kind = "punt"; play.name = "Punt";
+      play.outcome = "punt"; play.clockUse = 14;
+      play.puntTo = ballOn + net;
+      play.text = me.name + " punt it away" + (play.puntTo >= 100 ? " — touchback." : ", fair caught at the " + (play.puntTo > 50 ? (100 - play.puntTo) : play.puntTo) + ".");
+      buildSimActors(play); return play;
+    }
+    play.name = "GOING FOR IT ON 4TH DOWN • ";
+  }
+  /* Run or pass? */
+  var passW = 0.56;
+  if(SIM.down === 3 && SIM.toGo >= 7) passW = 0.85;
+  else if(SIM.down === 3 && SIM.toGo <= 2) passW = 0.35;
+  else if(SIM.down === 2 && SIM.toGo >= 10) passW = 0.72;
+  if(late && diff < 0) passW = 0.88;
+  if(SIM.q === 4 && diff > 7 && SIM.clock < 300) passW = 0.28;
+  if(ballOn >= 92) passW = Math.min(passW, 0.5);
+
+  if(Math.random() < passW){
+    var tpl = simPick(SIM_PASS_PLAYS);
+    if(SIM.down === 3 && SIM.toGo >= 10 && Math.random() < 0.6)
+      tpl = simPick(SIM_PASS_PLAYS.filter(function(t){ return t.depth[1] >= 16; }));
+    play.kind = "pass"; play.template = tpl;
+    play.name += tpl.name;
+    /* pick target, weighted by route + projected strength */
+    var roles = Object.keys(tpl.w), weights = roles.map(function(r){ return tpl.w[r] * (0.65 + me.per[r] / 22); });
+    var tot = weights.reduce(function(s, w){ return s + w; }, 0), roll = Math.random() * tot, target = roles[0];
+    for(var i = 0; i < roles.length; i++){ roll -= weights[i]; if(roll <= 0){ target = roles[i]; break; } }
+    play.targetRole = target;
+    var depth = Math.round(simRand(tpl.depth[0], tpl.depth[1]) + adv * 0.8);
+    play.depth = depth;
+    var sackP = simClamp(0.058 - (me.per.OL - 26) * 0.0022 - (op.def - 13) * 0.003 - adv * 0.008, 0.02, 0.11);
+    var intP = simClamp(0.02 + Math.max(0, depth) * 0.0007 - (me.per.QB - 16) * 0.0012 - adv * 0.006, 0.007, 0.05);
+    var qbName = simLast(me.lineup.QB.name), tgtName = simLast(me.lineup[target].name);
+    if(Math.random() < sackP){
+      play.outcome = "sack"; play.gain = -Math.round(simRand(4, 9));
+      play.sackByDP = Math.random() < 0.4;
+      play.text = "SACK! " + qbName + " is dropped for a loss of " + Math.abs(play.gain) + " by " + (play.sackByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + ".";
+      play.clockUse = Math.round(simRand(32, 48));
+    } else if(Math.random() < intP){
+      play.outcome = "int"; play.gain = simClamp(depth, 2, 45);
+      play.intByDP = Math.random() < 0.35;
+      play.text = "INTERCEPTED! " + qbName + "'s pass for " + tgtName + " is picked off by " + (play.intByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + "!";
+      play.clockUse = Math.round(simRand(12, 22));
+    } else {
+      var compP = tpl.screen ? 0.87 : simClamp(0.715 - Math.max(0, depth) * 0.0085 + (me.per[target] - 12) * 0.009 + adv * 0.03, 0.36, 0.84);
+      if(Math.random() < compP){
+        var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22)));
+        if(Math.random() < 0.07) yac += Math.round(simRand(10, 26));
+        play.outcome = "complete";
+        play.gain = Math.min(depth + yac, 100 - ballOn);
+        play.carrierRole = target;
+        var td = play.gain >= 100 - ballOn;
+        play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
+        if(!td && Math.random() < 0.01){ play.outcome = "fumble"; play.text += " FUMBLE! " + op.name + " recover!"; }
+        play.clockUse = Math.round(simRand(25, 43));
+      } else {
+        play.outcome = "incomplete"; play.gain = 0;
+        play.text = qbName + "'s pass to " + tgtName + " (" + tpl.routes[target] + " route) falls incomplete.";
+        play.clockUse = Math.round(simRand(10, 20));
+      }
+    }
+  } else {
+    var rtpl = simPick(SIM_RUN_PLAYS);
+    if(SIM.down === 3 && SIM.toGo <= 2) rtpl = simPick(SIM_RUN_PLAYS.slice(0, 4));
+    play.kind = "run"; play.template = rtpl;
+    play.name += rtpl.name;
+    play.carrierRole = rtpl.carrier;
+    var skill = (me.per[rtpl.carrier] - (rtpl.carrier === "RB" ? 13 : 12)) * 0.14;
+    var gain = Math.round(simGauss() * 3.4 + 4.55 + adv + skill + (me.per.OL - 26) * 0.07);
+    if(Math.random() < 0.06) gain += Math.round(simRand(12, 34));
+    play.gain = simClamp(gain, -4, 100 - ballOn);
+    play.outcome = "run";
+    var cName = simLast(me.lineup[rtpl.carrier].name);
+    var rtd = play.gain >= 100 - ballOn;
+    play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
+    if(!rtd && Math.random() < 0.012){ play.outcome = "fumble"; play.text += " FUMBLE! " + op.name + " recover!"; }
+    play.clockUse = Math.round(simRand(30, 47));
+  }
+  if(late && diff <= 0 && play.outcome !== "complete" && play.outcome !== "run") play.clockUse = Math.min(play.clockUse, 16);
+  if(SIM.q === 4 && diff > 0 && SIM.clock < 300) play.clockUse = Math.round(play.clockUse * 1.35);
+  buildSimActors(play);
+  return play;
+}
+function buildSimActors(play){
+  var poss = play.poss, me = SIM.teams[poss], op = SIM.teams[1 - poss], ballOn = play.ballOn;
+  var actors = [];
+  var num = function(role){ var p = me.lineup[role]; return (p && p.number != null) ? p.number : SIM_FALLBACK_NUM[role]; };
+  var olNums = (me.lineup.OL && me.lineup.OL.numbers) || [];
+  var olFallback = [74, 66, 55, 68, 78, 71];
+  var olX = [20.5, 23.2, 26.65, 30.1, 32.8, 35.6];
+  var olLabels = ["LT", "LG", "C", "RG", "RT", "JUMBO"];
+  var isPass = play.kind === "pass";
+  olX.forEach(function(x, i){
+    var path = isPass ? [[x - (x < 26.65 ? 0.7 : -0.7), ballOn - 1.2]]
+      : play.kind === "punt" || play.kind === "fg" ? [[x, ballOn + 0.5]]
+      : [[x + simRand(-0.6, 0.6), ballOn + simRand(1.6, 2.6)]];
+    actors.push(simActor("OL", olLabels[i], olNums[i] != null ? olNums[i] : olFallback[i], me.color, "off", x, ballOn, path, { big:true, speed:0.55 }));
+  });
+  /* Skill formation */
+  var startX = { QB:26.65, RB:23.4, WR1:5, WR2:48.3, TE:38.2 };
+  var startDy = { QB:-5, RB:-6.5, WR1:0, WR2:0, TE:-0.4 };
+  if(play.kind === "punt"){ startDy.QB = -13; }
+  if(play.kind === "fg"){ startDy.QB = -7; }
+  var paths = {}, routesShown = {};
+  ["WR1", "WR2", "TE", "RB"].forEach(function(role){
+    if(isPass && play.template.routes[role]){
+      var kind = play.template.routes[role];
+      var scale = 1;
+      if(role === play.targetRole && play.outcome !== "sack"){
+        var shape = SIM_ROUTES[kind], nominal = shape[shape.length - 1][1] || 8;
+        scale = simClamp(Math.max(2, play.depth) / Math.max(2, nominal), 0.5, 1.4);
+      }
+      paths[role] = simRoutePoints(kind, startX[role], ballOn + startDy[role], scale);
+      routesShown[role] = kind !== "block";
+      if(kind === "block") paths[role] = [[29.5, ballOn - 3]];
+    } else if(play.kind === "run" && role === play.carrierRole){
+      var gap = play.template.gap;
+      if(role === "WR1") paths[role] = [[16, ballOn - 3.5], [34, ballOn - 3], [gap, ballOn + 1], [simClamp(gap + simRand(-3, 3), 3, 50), ballOn + Math.max(1, play.gain * 0.55)]];
+      else paths[role] = [[gap, ballOn - 1], [simClamp(gap + simRand(-2.5, 2.5), 3, 50), ballOn + Math.max(0.5, play.gain * 0.6)]];
+      routesShown[role] = true;
+    } else if(play.kind === "punt" && (role === "WR1" || role === "WR2")){
+      paths[role] = [[startX[role], ballOn + 22], [startX[role] + (role === "WR1" ? 5 : -5), Math.min(102, play.puntTo || ballOn + 40)]];
+    } else if(play.kind === "run" || play.kind === "kneel"){
+      paths[role] = role === "TE" ? [[36, ballOn + 2.2]] : [[startX[role] + (startX[role] < 26.65 ? 1.5 : -1.5), ballOn + simRand(5, 9)]];
+    } else {
+      paths[role] = [[startX[role], ballOn + 4]];
+    }
+  });
+  /* Carrier / target end point */
+  var endY = ballOn + play.gain + (play.gain >= 100 - ballOn ? 2.5 : 0);
+  if(play.outcome === "complete" || play.outcome === "fumble"){
+    var tp = paths[play.targetRole] || paths[play.carrierRole];
+    if(tp && tp.length){
+      play.catchPt = tp[tp.length - 1].slice();
+      if(play.kind === "pass") play.catchPt[1] = ballOn + play.depth;
+      var endX = simClamp(play.catchPt[0] + simRand(-3, 3), 2.5, 50.8);
+      play.endPt = [endX, endY];
+      if(play.kind === "pass" && play.gain > play.depth) tp.push(play.endPt.slice());
+      else if(play.kind === "run") tp.push(play.endPt.slice());
+    }
+  } else if(play.outcome === "run"){
+    var cp = paths[play.carrierRole];
+    play.endPt = [simClamp((cp && cp.length ? cp[cp.length - 1][0] : 26.65) + simRand(-2, 2), 2.5, 50.8), endY];
+    if(cp) cp.push(play.endPt.slice());
+  } else if(play.outcome === "int"){
+    var ip = paths[play.targetRole];
+    play.catchPt = ip && ip.length ? ip[ip.length - 1].slice() : [26.65, ballOn + play.gain];
+    play.catchPt[1] = ballOn + play.gain;
+    play.endPt = play.catchPt.slice();
+  } else if(play.outcome === "incomplete"){
+    var np = paths[play.targetRole];
+    play.catchPt = np && np.length ? np[np.length - 1].slice() : [26.65, ballOn + play.depth];
+    play.endPt = play.catchPt.slice();
+  } else if(play.outcome === "sack" || play.outcome === "kneel"){
+    play.endPt = [25.2, ballOn + play.gain];
+  }
+  /* QB path */
+  var qbPath;
+  if(play.kind === "pass" && play.outcome === "sack") qbPath = [[26.65, ballOn - 7.5], play.endPt.slice()];
+  else if(play.kind === "pass") qbPath = [[26.65, ballOn - 7.5], [27.6, ballOn - 6]];
+  else if(play.carrierRole === "QB" && play.kind === "run"){ qbPath = [[26.65, ballOn - 2], [26.65, ballOn + Math.max(0.5, play.gain * 0.55)], play.endPt.slice()]; routesShown.QB = true; }
+  else if(play.kind === "kneel") qbPath = [[26.65, ballOn - 1]];
+  else if(play.kind === "punt" || play.kind === "fg") qbPath = [[26.65, ballOn + startDy.QB]];
+  else qbPath = [[22, ballOn - 6]];
+  actors.push(simActor("QB", simLast(me.lineup.QB.name), num("QB"), me.color, "off", startX.QB, ballOn + startDy.QB, qbPath, { showLabel:true, speed:0.8 }));
+  ["RB", "WR1", "WR2", "TE"].forEach(function(role){
+    actors.push(simActor(role, simLast(me.lineup[role].name), num(role), me.color, "off",
+      startX[role], ballOn + startDy[role], paths[role],
+      { showLabel:true, route:!!routesShown[role], speed:role === play.targetRole || role === play.carrierRole ? 1.08 : 0.95 }));
+  });
+  if(play.kind === "fg"){
+    actors.push(simActor("K", "K", 9, me.color, "off", 23.5, ballOn - 9.5, [[25.4, ballOn - 7.4]], { showLabel:true, speed:0.7 }));
+  }
+  /* Defense: BASE unit circles + the drafted DP starred */
+  var dpPick = op.lineup.DP, dpPos = (dpPick && dpPick.detail) || "";
+  var spots = [
+    { g:"DL", x:21.5, dy:1.4 }, { g:"DL", x:25, dy:1.2 }, { g:"DL", x:28.4, dy:1.2 }, { g:"DL", x:32, dy:1.4 },
+    { g:"LB", x:20, dy:4.6 }, { g:"LB", x:26.65, dy:5.2 }, { g:"LB", x:33.3, dy:4.6 },
+    { g:"CB", x:5, dy:1.4, mirror:"WR1" }, { g:"CB", x:48.3, dy:1.4, mirror:"WR2" },
+    { g:"S", x:17, dy:12 }, { g:"S", x:36.3, dy:12 }
+  ];
+  var dpSpot = /^(CB|DB)$/.test(dpPos) ? 7 : /^(S|FS|SS)$/.test(dpPos) ? 9 : /LB/.test(dpPos) ? 5 : 2;
+  var baseNums = ((op.lineup.BASE && op.lineup.BASE.numbers) || []).filter(function(n){ return n != null && n !== (dpPick && dpPick.number); });
+  var defFallback = [95, 98, 91, 94, 52, 54, 58, 24, 21, 27, 31];
+  var wrPaths = { WR1:paths.WR1, WR2:paths.WR2 };
+  var baseNumIdx = 0;
+  spots.forEach(function(sp, i){
+    var isDP = i === dpSpot;
+    var sx = sp.x, sy = ballOn + sp.dy, path;
+    if(sp.mirror && isPass && wrPaths[sp.mirror]){
+      path = wrPaths[sp.mirror].map(function(pt){ return [simClamp(pt[0] + (sp.x < 26.65 ? -1.2 : 1.2), 1.5, 51.8), pt[1] + 1.7]; });
+    } else if(sp.g === "DL"){
+      path = play.outcome === "sack" ? [[sx, ballOn - 3], [play.endPt[0] + simRand(-1.6, 1.6), play.endPt[1] + simRand(-0.6, 1.2)]]
+        : isPass ? [[sx + simRand(-1, 1), ballOn - 4.5]]
+        : [[sx, ballOn + 0.4], [simClamp(play.endPt[0] + simRand(-4, 4), 3, 50), Math.min(play.endPt[1], ballOn + 4)]];
+    } else if(sp.g === "LB"){
+      path = isPass ? [[sx, ballOn + 8], [simClamp(play.endPt[0] + simRand(-5, 5), 3, 50), Math.max(ballOn + 6, play.endPt[1] - 2)]]
+        : [[sx, ballOn + 2], [simClamp(play.endPt[0] + simRand(-3, 3), 3, 50), Math.max(ballOn + 1.5, play.endPt[1] - 1.5)]];
+    } else if(sp.g === "S"){
+      path = [[sx + (play.endPt[0] > 26.65 ? 4 : -4), ballOn + 15],
+        [simClamp(play.endPt[0] + simRand(-4, 4), 3, 50), Math.max(ballOn + 10, play.endPt[1] - 2.5)]];
+    } else {
+      path = [[sx, ballOn + 6]];
+    }
+    if(isDP && play.outcome === "int" && play.intByDP) path = [[sx, sy + 3], play.catchPt.slice()];
+    if(isDP && play.outcome === "sack" && play.sackByDP) path = [[sx, ballOn - 2], [play.endPt[0] + 1.2, play.endPt[1] + 0.5]];
+    if(isDP && isPass && play.outcome !== "int" && play.outcome !== "sack" && Math.random() < 0.16)
+      path = [[sx, ballOn - 1], [28.5, ballOn - 5.5]]; /* DP blitz */
+    actors.push(simActor(isDP ? "DP" : sp.g, isDP ? simLast(dpPick.name) + " ★" : sp.g,
+      isDP ? ((dpPick && dpPick.number != null) ? dpPick.number : SIM_FALLBACK_NUM.DP) : (baseNums[baseNumIdx] != null ? baseNums[baseNumIdx++] : defFallback[i]),
+      op.color, "def", sx, sy, path,
+      { big:sp.g === "DL", star:isDP, showLabel:isDP, speed:isDP ? 1.06 : 0.94 }));
+  });
+  play.actors = actors;
+  /* Ball choreography */
+  if(play.kind === "pass" && play.outcome !== "sack")
+    play.ball = { mode:"pass", fromRole:"QB", targetRole:play.targetRole, catchPt:play.catchPt, endPt:play.endPt, outcome:play.outcome };
+  else if(play.kind === "run")
+    play.ball = { mode:"run", carrierRole:play.carrierRole, endPt:play.endPt };
+  else if(play.kind === "punt")
+    play.ball = { mode:"punt", from:[26.65, ballOn - 13], to:[simRand(14, 39), Math.min(104, play.puntTo || ballOn + 42)] };
+  else if(play.kind === "fg")
+    play.ball = { mode:"fg", from:[26.65, ballOn - 7], to:[play.outcome === "fg-good" ? 26.65 : 26.65 + simPick([-7, 7]), 109] };
+  else
+    play.ball = { mode:"held", carrierRole:"QB", endPt:play.endPt };
+  return play;
+}
+function applySimPlay(play){
+  var poss = play.poss, other = 1 - poss, me = SIM.teams[poss], op = SIM.teams[other];
+  var my = SIM.stats[poss], opp = SIM.stats[other];
+  SIM.plays++;
+  SIM.lastPlay = play;
+  SIM.clock -= play.clockUse;
+  var td = (play.outcome === "complete" || play.outcome === "run") && play.gain >= 100 - play.ballOn;
+  var safety = !td && (play.outcome === "sack" || play.outcome === "run" || play.outcome === "complete") && play.ballOn + play.gain <= 0;
+  var scored = false, extraLog = [];
+  /* Box-score stats */
+  if(play.kind === "pass"){
+    if(play.outcome === "sack"){
+      my.OL.sacks++; opp.BASE.sacks++;
+      if(play.sackByDP){ opp.DP.sacks++; opp.DP.tackles++; }
+    } else {
+      my.QB.att++;
+      if(play.outcome === "int"){ my.QB.ints++; opp.BASE.takeaways++; if(play.intByDP){ opp.DP.takeaways++; opp.DP.tackles++; } }
+      else if(play.outcome === "incomplete"){ my[play.targetRole].tgt++; }
+      else {
+        my.QB.comp++; my.QB.passYds += play.gain; if(td) my.QB.passTD++;
+        var ts = my[play.targetRole]; ts.tgt++; ts.rec++; ts.recYds += play.gain; if(td) ts.recTD++;
+      }
+    }
+  } else if(play.kind === "run"){
+    var cs = my[play.carrierRole]; cs.car++; cs.rushYds += play.gain; if(td) cs.rushTD++;
+  }
+  if(play.outcome === "fumble"){ opp.BASE.takeaways++; if(Math.random() < 0.3){ opp.DP.takeaways++; opp.DP.tackles++; } }
+  if(!td && (play.outcome === "complete" || play.outcome === "run") && Math.random() < 0.22) opp.DP.tackles++;
+  if(td){ SIM.score[poss] += 7; scored = true; }
+  if(play.outcome === "fg-good"){ SIM.score[poss] += 3; scored = true; }
+  if(safety){ SIM.score[other] += 2; scored = true; play.text += " SAFETY! " + op.name + " get 2 points."; }
+  /* Next possession / down */
+  var nextPoss = poss, nextBall = play.ballOn + play.gain, nextDown = play.down + 1, nextToGo = play.toGo - play.gain;
+  var turnover = false;
+  if(td || play.outcome === "fg-good"){
+    nextPoss = other; nextBall = 25; nextDown = 1; nextToGo = 10;
+    var diffAfter = SIM.score[poss] - SIM.score[other];
+    if(SIM.q === 4 && SIM.clock > 0 && SIM.clock < 150 && diffAfter < 0 && diffAfter >= -8 && Math.random() < 0.18){
+      nextPoss = poss; nextBall = 45;
+      extraLog.push("ONSIDE KICK RECOVERED by " + me.name + "! They keep the ball with a chance to steal this one.");
+    }
+  } else if(play.outcome === "fg-miss"){
+    nextPoss = other; nextBall = simClamp(100 - play.ballOn, 20, 80); nextDown = 1; nextToGo = 10; turnover = true;
+  } else if(play.outcome === "punt"){
+    nextPoss = other; nextBall = play.puntTo >= 100 ? 20 : simClamp(100 - play.puntTo, 5, 95); nextDown = 1; nextToGo = 10;
+  } else if(play.outcome === "int" || play.outcome === "fumble"){
+    var spot = play.ballOn + play.gain;
+    nextPoss = other; nextBall = spot >= 100 ? 20 : simClamp(100 - spot, 5, 95); nextDown = 1; nextToGo = 10; turnover = true;
+  } else if(safety){
+    nextPoss = other; nextBall = 35; nextDown = 1; nextToGo = 10; turnover = true;
+  } else if(play.gain >= play.toGo){
+    nextDown = 1; nextToGo = Math.min(10, 100 - nextBall);
+    if(!td) play.text += " First down.";
+  } else if(play.down >= 4){
+    nextPoss = other; nextBall = simClamp(100 - (play.ballOn + play.gain), 5, 95); nextDown = 1; nextToGo = 10; turnover = true;
+    play.text += " Turnover on downs!";
+  }
+  if(scored) play.text += " Score: " + SIM.teams[0].short + " " + SIM.score[0] + ", " + SIM.teams[1].short + " " + SIM.score[1] + ".";
+  simLogAdd(play.text, scored || turnover);
+  extraLog.forEach(function(t){ simLogAdd(t, true); });
+  SIM.poss = nextPoss; SIM.ballOn = simClamp(nextBall, 1, 99); SIM.down = nextDown;
+  SIM.toGo = Math.max(1, Math.min(nextToGo, 100 - SIM.ballOn));
+  /* Clock / quarters / overtime */
+  if(SIM.q > 4 && scored){
+    finishSim();
+  } else if(SIM.clock <= 0){
+    if(SIM.q === 1){ SIM.q = 2; SIM.clock = 600; simLogAdd("End of the 1st quarter.", false); }
+    else if(SIM.q === 2){
+      SIM.q = 3; SIM.clock = 600; SIM.poss = 1 - SIM.opening; SIM.ballOn = 25; SIM.down = 1; SIM.toGo = 10;
+      simLogAdd("Halftime: " + SIM.teams[0].short + " " + SIM.score[0] + ", " + SIM.teams[1].short + " " + SIM.score[1] + ". " + SIM.teams[SIM.poss].name + " receive the second-half kickoff.", true);
+    }
+    else if(SIM.q === 3){ SIM.q = 4; SIM.clock = 600; simLogAdd("End of the 3rd quarter.", false); }
+    else if(SIM.q === 4){
+      if(SIM.score[0] === SIM.score[1]){
+        SIM.q = 5; SIM.clock = 300; SIM.poss = 1 - SIM.opening; SIM.ballOn = 25; SIM.down = 1; SIM.toGo = 10;
+        simLogAdd("We're tied — OVERTIME! Next score wins.", true);
+      } else finishSim();
+    }
+    else { SIM.clock = 300; simLogAdd("Still tied in OT — we play on, next score wins.", false); }
+  }
+  simBanner(play.name, play.text);
+  renderSimAll();
+}
+function finishSim(){
+  SIM.over = true; SIM.running = false;
+  var a = SIM.teams[0], b = SIM.teams[1];
+  var winner = SIM.score[0] > SIM.score[1] ? a : b;
+  var winnerProb = winner === a ? SIM.probA : 1 - SIM.probA;
+  var upset = winnerProb < 0.5;
+  var finalText = (upset ? "🚨 UPSET! " : "🏆 ") + winner.name + ((SIM.kind === "vs" || winner === a) ? " wins " : " win ") +
+    Math.max(SIM.score[0], SIM.score[1]) + "–" + Math.min(SIM.score[0], SIM.score[1]) +
+    " (projected " + a.short + " " + SIM.proj[0] + "–" + SIM.proj[1] + " " + b.short + ")" +
+    (upset ? " — the " + Math.round((1 - winnerProb) * 100) + "% favorite goes down. That's the small upset chance cashing in!" : " — the projection holds.");
+  simLogAdd("FINAL: " + a.short + " " + SIM.score[0] + ", " + b.short + " " + SIM.score[1] + ". " + finalText, true);
+  simBanner("Final", finalText);
+}
+function simResetForStart(){
+  SIM.poss = 0; SIM.opening = 0; SIM.q = 1; SIM.clock = 600; SIM.ballOn = 25;
+  SIM.down = 1; SIM.toGo = 10; SIM.score = [0, 0]; SIM.log = []; SIM.plays = 0;
+  SIM.stats = [simInitStats(SIM.teams[0]), simInitStats(SIM.teams[1])];
+  SIM.form = [simClamp(simGauss() * 0.3, -0.7, 0.7), simClamp(simGauss() * 0.3, -0.7, 0.7)];
+  SIM.over = false; SIM.play = null; SIM.preview = null; SIM.lastPlay = null; SIM.camY = 7;
+}
+function startSim(){
+  if(!SIM) return;
+  if(SIM.started && SIM.running && !SIM.over){
+    SIM.paused = !SIM.paused;
+    renderSimAll();
+    return;
+  }
+  if(SIM.over || !SIM.started){
+    simResetForStart();
+    SIM.started = true;
+    var under = SIM.probA >= 0.5 ? 1 : 0;
+    simLogAdd("Kickoff! " + SIM.teams[0].name + " receive. Projected " + SIM.teams[0].short + " " + SIM.proj[0] + "–" + SIM.proj[1] + " " + SIM.teams[1].short + ".", true);
+    if(SIM.form[under] - SIM.form[1 - under] > 0.3)
+      simLogAdd("🚨 Upset watch: " + SIM.teams[under].name + " came out hot in warmups — their game-day form roll is live.", true);
+  }
+  SIM.running = true; SIM.paused = false;
+  if(!SIM.play) nextSimPlay();
+  simLastTs = 0;
+  stopSimAnimation();
+  simRaf = requestAnimationFrame(simLoop);
+  renderSimAll();
+}
+function nextSimPlay(){
+  SIM.play = createSimPlay();
+  SIM.playT = 0; SIM.phase = "play";
+  simBanner(simClockText() + " • " + SIM.teams[SIM.poss].short + " ball • " + simDownText(),
+    SIM.play.name + " — routes are drawn, here comes the snap…");
+}
+function simLoop(ts){
+  if(!SIM || !SIM.running) return;
+  var dt = simLastTs ? Math.min(100, ts - simLastTs) : 16;
+  simLastTs = ts;
+  var speed = parseFloat($("simSpeed").value || "2");
+  if(!SIM.paused){
+    if(SIM.phase === "play" && SIM.play){
+      var dur = (SIM.play.kind === "punt" || SIM.play.kind === "fg") ? 1900 : 2400;
+      SIM.playT += dt * speed / dur;
+      if(SIM.playT >= 1){
+        SIM.playT = 1;
+        drawSim(1);
+        var finished = SIM.play;
+        SIM.phase = "pause"; SIM.pauseT = 0;
+        applySimPlay(finished);
+      } else drawSim(SIM.playT);
+    } else if(SIM.phase === "pause"){
+      SIM.pauseT += dt * speed;
+      drawSim(1);
+      if(SIM.pauseT > 700){
+        SIM.play = null;
+        if(SIM.over){ SIM.running = false; renderSimAll(); return; }
+        nextSimPlay();
+        renderSimAll();
+      }
+    }
+  } else drawSim(SIM.playT);
+  simRaf = requestAnimationFrame(simLoop);
+}
+function simToEnd(){
+  if(!SIM) return;
+  stopSimAnimation();
+  if(SIM.over || !SIM.started){
+    simResetForStart(); SIM.started = true;
+    simLogAdd("Kickoff! " + SIM.teams[0].name + " receive. Projected " + SIM.teams[0].short + " " + SIM.proj[0] + "–" + SIM.proj[1] + " " + SIM.teams[1].short + ".", true);
+  }
+  SIM.paused = false; SIM.running = false; SIM.quiet = true;
+  if(SIM.play){ var p = SIM.play; SIM.play = null; applySimPlay(p); }
+  var guard = 0;
+  while(!SIM.over && guard < 400){ guard++; applySimPlay(createSimPlay()); }
+  SIM.play = null; SIM.preview = null; SIM.quiet = false;
+  renderSimAll();
+  drawSim(1);
+}
+/* ---- Drawing the circles ---- */
+function simPointAlong(path, prog){
+  if(!path || !path.length) return [26.65, 25];
+  if(path.length === 1 || prog <= 0) return path[0];
+  var lens = [], total = 0;
+  for(var i = 1; i < path.length; i++){
+    var d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    lens.push(d); total += d;
+  }
+  var want = total * simClamp(prog, 0, 1);
+  for(var j = 0; j < lens.length; j++){
+    if(want <= lens[j] || j === lens.length - 1){
+      var f = lens[j] ? want / lens[j] : 0;
+      return [path[j][0] + (path[j + 1][0] - path[j][0]) * f, path[j][1] + (path[j + 1][1] - path[j][1]) * f];
+    }
+    want -= lens[j];
+  }
+  return path[path.length - 1];
+}
+function simActorPos(actor, t){
+  var p = simClamp((t - 0.28) / 0.72, 0, 1);
+  var prog = simClamp((p - actor.delay) * actor.speed, 0, 1);
+  /* ease-out so circles settle at the whistle */
+  prog = 1 - Math.pow(1 - prog, 1.35);
+  return simPointAlong(actor.path, prog);
+}
+function simFindActor(play, role, side){
+  for(var i = 0; i < play.actors.length; i++)
+    if(play.actors[i].role === role && play.actors[i].side === side) return play.actors[i];
+  return null;
+}
+function drawSim(t){
+  var canvas = $("simCanvas");
+  if(!canvas || !SIM) return;
+  var W = canvas.clientWidth, H = canvas.clientHeight;
+  if(!W || !H) return;
+  var dpr = window.devicePixelRatio || 1;
+  if(canvas.width !== Math.round(W * dpr)){ canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var play = SIM.play || SIM.preview || SIM.lastPlay;
+  var WIN = 48;
+  var focusY = play ? play.ballOn : 25;
+  if(play && t > 0.28) focusY = play.endPt ? play.endPt[1] : play.ballOn;
+  var camTarget = simClamp(focusY - 17, -10, 110 - WIN);
+  SIM.camY += (camTarget - SIM.camY) * (t === 0 ? 1 : 0.14);
+  var camY = SIM.camY;
+  var X = function(x){ return x / 53.3 * W; };
+  var Y = function(y){ return H - (y - camY) / WIN * H; };
+  /* Turf + mowing stripes */
+  ctx.fillStyle = "#0e5a36"; ctx.fillRect(0, 0, W, H);
+  for(var y = Math.floor(camY / 5) * 5; y < camY + WIN + 5; y += 5){
+    if(Math.abs(Math.round(y / 5)) % 2 === 0){ ctx.fillStyle = "rgba(255,255,255,0.045)"; ctx.fillRect(0, Y(y + 5), W, Y(y) - Y(y + 5)); }
+  }
+  /* End zones */
+  var offTeam = SIM.teams[play ? play.poss : SIM.poss], defTeam = SIM.teams[1 - (play ? play.poss : SIM.poss)];
+  ctx.fillStyle = offTeam.color; ctx.fillRect(0, Y(110), W, Y(100) - Y(110));
+  ctx.fillStyle = defTeam.color; ctx.fillRect(0, Y(0), W, Y(-10) - Y(0));
+  ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "700 " + Math.max(15, W * 0.045) + "px Oswald, sans-serif";
+  if(Y(105) > -20 && Y(105) < H + 20) ctx.fillText(offTeam.short, W / 2, Y(105));
+  if(Y(-5) > -20 && Y(-5) < H + 20) ctx.fillText(defTeam.short, W / 2, Y(-5));
+  /* Yard lines, numbers, hashes */
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.4;
+  ctx.font = "700 " + Math.max(11, W * 0.03) + "px Oswald, sans-serif";
+  for(var ly = 0; ly <= 100; ly += 5){
+    var sy = Y(ly); if(sy < -30 || sy > H + 30) continue;
+    ctx.globalAlpha = ly % 10 === 0 ? 0.85 : 0.4;
+    ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke();
+    if(ly % 10 === 0 && ly > 0 && ly < 100){
+      var label = String(ly <= 50 ? ly : 100 - ly);
+      ctx.globalAlpha = 0.75; ctx.fillStyle = "#ffffff";
+      ctx.fillText(label, X(7), sy - 11); ctx.fillText(label, X(46.3), sy - 11);
+    }
+  }
+  ctx.globalAlpha = 0.65; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+  for(var hy = Math.max(0, Math.floor(camY)); hy <= Math.min(100, camY + WIN); hy++){
+    var hyPx = Y(hy);
+    ctx.beginPath(); ctx.moveTo(X(23.2), hyPx); ctx.lineTo(X(24.4), hyPx); ctx.moveTo(X(28.9), hyPx); ctx.lineTo(X(30.1), hyPx); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if(!play) return;
+  /* Line of scrimmage + line to gain */
+  ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, Y(play.ballOn)); ctx.lineTo(W, Y(play.ballOn)); ctx.stroke();
+  if(play.ballOn + play.toGo < 100){
+    ctx.strokeStyle = "#ffc72c"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, Y(play.ballOn + play.toGo)); ctx.lineTo(W, Y(play.ballOn + play.toGo)); ctx.stroke();
+  }
+  /* Routes (drawn pre-snap, fading as the play develops) */
+  var routeAlpha = t < 0.28 ? 0.95 : simClamp(0.95 - (t - 0.28) * 1.7, 0, 0.95);
+  if(routeAlpha > 0.02){
+    play.actors.forEach(function(actor){
+      if(!actor.route || actor.path.length < 2) return;
+      ctx.save();
+      ctx.globalAlpha = routeAlpha;
+      ctx.strokeStyle = "#ffdf6b"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      actor.path.forEach(function(pt, i){ if(i === 0) ctx.moveTo(X(pt[0]), Y(pt[1])); else ctx.lineTo(X(pt[0]), Y(pt[1])); });
+      ctx.stroke(); ctx.setLineDash([]);
+      var end = actor.path[actor.path.length - 1], prev = actor.path[actor.path.length - 2];
+      var ang = Math.atan2(Y(end[1]) - Y(prev[1]), X(end[0]) - X(prev[0]));
+      ctx.fillStyle = "#ffdf6b";
+      ctx.beginPath();
+      ctx.moveTo(X(end[0]), Y(end[1]));
+      ctx.lineTo(X(end[0]) - 10 * Math.cos(ang - 0.45), Y(end[1]) - 10 * Math.sin(ang - 0.45));
+      ctx.lineTo(X(end[0]) - 10 * Math.cos(ang + 0.45), Y(end[1]) - 10 * Math.sin(ang + 0.45));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    });
+  }
+  /* Player circles with jersey numbers */
+  var ordered = play.actors.slice().sort(function(a, b){
+    var rank = function(x){ return x.big ? 0 : x.side === "def" ? 1 : 2; };
+    return rank(a) - rank(b);
+  });
+  var positions = {};
+  ordered.forEach(function(actor){
+    var pos = simActorPos(actor, t);
+    positions[actor.side + ":" + actor.role] = pos;
+    var px = X(pos[0]), py = Y(pos[1]);
+    var r = simClamp(W * (actor.big ? 0.034 : 0.030), 11, 18);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath(); ctx.ellipse(px, py + r * 0.82, r * 0.9, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = actor.color; ctx.fill();
+    ctx.lineWidth = actor.star ? 3.6 : 2.2;
+    ctx.strokeStyle = actor.star ? "#ffc72c" : "#ffffff"; ctx.stroke();
+    ctx.fillStyle = simTextColor(actor.color);
+    ctx.font = "800 " + Math.round(r * 0.98) + "px Barlow, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(actor.num != null ? String(actor.num) : "•", px, py + 0.5);
+    if(actor.showLabel){
+      ctx.font = "700 10.5px Barlow, sans-serif";
+      var tw = ctx.measureText(actor.label).width + 10;
+      ctx.fillStyle = "rgba(10,20,16,0.78)";
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(px - tw / 2, py + r + 2, tw, 15, 7); else ctx.rect(px - tw / 2, py + r + 2, tw, 15);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(actor.label, px, py + r + 10);
+    }
+  });
+  /* The ball */
+  var ballPos = null, ballScale = 1;
+  var b = play.ball;
+  if(b.mode === "pass"){
+    var qb = simFindActor(play, "QB", "off");
+    var qbPos = qb ? simActorPos(qb, Math.min(t, 0.62)) : [26.65, play.ballOn - 6];
+    if(t < 0.62) ballPos = qbPos;
+    else if(t < 0.82){
+      var f = (t - 0.62) / 0.2;
+      ballPos = [qbPos[0] + (b.catchPt[0] - qbPos[0]) * f, qbPos[1] + (b.catchPt[1] - qbPos[1]) * f];
+      ballScale = 1 + Math.sin(f * Math.PI) * 0.55;
+    } else if(b.outcome === "complete" || b.outcome === "fumble"){
+      ballPos = positions["off:" + b.targetRole] || b.endPt;
+    } else if(b.outcome === "int"){
+      ballPos = b.catchPt;
+    } else {
+      ballPos = [b.catchPt[0] + 1.2, b.catchPt[1] - 1.4];
+    }
+  } else if(b.mode === "run"){
+    var carrier = simFindActor(play, b.carrierRole, "off");
+    var qb2 = simFindActor(play, "QB", "off");
+    if(t < 0.42 && b.carrierRole !== "QB" && qb2 && carrier){
+      var f2 = simClamp((t - 0.28) / 0.14, 0, 1);
+      var qp = simActorPos(qb2, t), cp = simActorPos(carrier, t);
+      ballPos = [qp[0] + (cp[0] - qp[0]) * f2, qp[1] + (cp[1] - qp[1]) * f2];
+    } else ballPos = carrier ? simActorPos(carrier, t) : b.endPt;
+  } else if(b.mode === "punt" || b.mode === "fg"){
+    if(t < 0.42) ballPos = b.from;
+    else {
+      var f3 = simClamp((t - 0.42) / 0.53, 0, 1);
+      ballPos = [b.from[0] + (b.to[0] - b.from[0]) * f3, b.from[1] + (b.to[1] - b.from[1]) * f3];
+      ballScale = 1 + Math.sin(f3 * Math.PI) * 0.8;
+    }
+  } else {
+    var holder = simFindActor(play, "QB", "off");
+    ballPos = holder ? simActorPos(holder, t) : b.endPt;
+  }
+  if(ballPos){
+    var bx = X(ballPos[0]) + 7, by = Y(ballPos[1]) - 4;
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath(); ctx.ellipse(bx, by + 7, 6, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(-0.6); ctx.scale(ballScale, ballScale);
+    ctx.fillStyle = "#8a4b21";
+    ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-2.4, 0); ctx.lineTo(2.4, 0); ctx.stroke();
+    ctx.restore();
+  }
+  /* Offense direction */
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.font = "800 11px Barlow, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("▲ " + offTeam.short + " OFFENSE", 10, 16);
+}
+$("simStartBtn").addEventListener("click", startSim);
+$("simSkipBtn").addEventListener("click", simToEnd);
+$("simNewOppBtn").addEventListener("click", function(){ prepareSim("solo"); toast("New opponent rolled — check the projection!"); });
+$("simSoloBtn").addEventListener("click", function(){
+  if(!SIM || SIM.kind !== "solo") prepareSim("solo");
+  $("simPanel").scrollIntoView({ behavior:"smooth" });
+});
+$("simVsBtn").addEventListener("click", function(){
+  if(!SIM || SIM.kind !== "vs") prepareSim("vs");
+  $("simPanel").scrollIntoView({ behavior:"smooth" });
+});
+window.addEventListener("resize", function(){ if(SIM) drawSim(SIM.play ? SIM.playT : 0); });
+
+renderLineup();
+loadData();
+loadStats();
+</script>
+</body>
+</html>
