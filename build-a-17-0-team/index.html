@@ -1152,7 +1152,7 @@ function prepareSim(kind){
     poss:0, opening:0, q:1, clock:600, ballOn:25, down:1, toGo:10, score:[0, 0],
     stats:[simInitStats(a), simInitStats(b)], log:[], plays:0, form:[0, 0],
     started:false, running:false, paused:false, over:false, play:null, preview:null,
-    phase:"idle", playT:0, pauseT:0, camY:7 };
+    phase:"idle", playT:0, pauseT:0, pauseNeed:700, celebration:null, camY:7 };
   $("simPanel").classList.remove("hidden");
   $("simNewOppBtn").classList.toggle("hidden", kind !== "solo");
   SIM.preview = createSimPlay();
@@ -1393,6 +1393,7 @@ function createSimPlay(){
         play.carrierRole = target;
         var td = play.gain >= 100 - ballOn;
         play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
+        if(td){ play.scorerRole = target; play.scorerName = me.lineup[target].name; }
         if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008, 0.003, 0.018)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
         play.clockUse = Math.round(simRand(25, 43));
       } else {
@@ -1416,6 +1417,7 @@ function createSimPlay(){
     var cName = simLast(me.lineup[rtpl.carrier].name);
     var rtd = play.gain >= 100 - ballOn;
     play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
+    if(rtd){ play.scorerRole = rtpl.carrier; play.scorerName = me.lineup[rtpl.carrier].name; }
     if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009, 0.004, 0.02)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
     play.clockUse = Math.round(simRand(30, 47));
   }
@@ -1666,7 +1668,21 @@ function applySimPlay(play){
     if(play.fumbleByDP){ opp.DP.takeaways++; opp.DP.tackles++; opp.DP.ff++; }
   }
   if(!td && (play.outcome === "complete" || play.outcome === "run") && Math.random() < 0.22) opp.DP.tackles++;
-  if(td){ SIM.score[poss] += 7; scored = true; }
+  if(td){
+    SIM.score[poss] += 7; scored = true;
+    if(!SIM.quiet){
+      var confColors = [me.color, "#ffc72c", "#ffffff", "#38bdf8", "#f472b6"];
+      SIM.celebration = { team:me.name, short:me.short, scorer:play.scorerName || me.name,
+        startedAt:Date.now(), duration:2600,
+        pieces:Array.from({ length:110 }, function(_, i){
+          var left = i % 2 === 0;
+          return { left:left, delay:Math.random() * 450, x:Math.random() * 26,
+            vx:(left ? 1 : -1) * (55 + Math.random() * 130), vy:-(150 + Math.random() * 190),
+            size:4 + Math.random() * 6, rot:Math.random() * Math.PI, spin:(Math.random() - 0.5) * 14,
+            color:confColors[i % confColors.length] };
+        }) };
+    }
+  }
   if(play.outcome === "fg-good"){ SIM.score[poss] += 3; scored = true; }
   if(safety){ SIM.score[other] += 2; scored = true; play.text += " SAFETY! " + op.name + " get 2 points."; }
   /* Next possession / down */
@@ -1718,7 +1734,8 @@ function applySimPlay(play){
     }
     else { SIM.clock = 300; simLogAdd("Still tied in OT — we play on, next score wins.", false); }
   }
-  simBanner(play.name, play.text);
+  if(td) simBanner("🏈 TOUCHDOWN " + me.name + "!", (play.scorerName || me.name) + " scores! " + play.text);
+  else simBanner(play.name, play.text);
   renderSimAll();
 }
 function finishSim(){
@@ -1739,7 +1756,7 @@ function simResetForStart(){
   SIM.down = 1; SIM.toGo = 10; SIM.score = [0, 0]; SIM.log = []; SIM.plays = 0;
   SIM.stats = [simInitStats(SIM.teams[0]), simInitStats(SIM.teams[1])];
   SIM.form = [simClamp(simGauss() * 0.3, -0.7, 0.7), simClamp(simGauss() * 0.3, -0.7, 0.7)];
-  SIM.over = false; SIM.play = null; SIM.preview = null; SIM.lastPlay = null; SIM.camY = 7;
+  SIM.over = false; SIM.play = null; SIM.preview = null; SIM.lastPlay = null; SIM.celebration = null; SIM.camY = 7;
 }
 function startSim(){
   if(!SIM) return;
@@ -1782,13 +1799,15 @@ function simLoop(ts){
         SIM.playT = 1;
         drawSim(1);
         var finished = SIM.play;
+        var finishedTD = (finished.outcome === "complete" || finished.outcome === "run") && finished.gain >= 100 - finished.ballOn;
         SIM.phase = "pause"; SIM.pauseT = 0;
+        SIM.pauseNeed = 700 + (finishedTD ? 1800 * speed : 0);
         applySimPlay(finished);
       } else drawSim(SIM.playT);
     } else if(SIM.phase === "pause"){
       SIM.pauseT += dt * speed;
       drawSim(1);
-      if(SIM.pauseT > 700){
+      if(SIM.pauseT > (SIM.pauseNeed || 700)){
         SIM.play = null;
         if(SIM.over){ SIM.running = false; renderSimAll(); return; }
         nextSimPlay();
@@ -2025,6 +2044,39 @@ function drawSim(t){
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(-2.4, 0); ctx.lineTo(2.4, 0); ctx.stroke();
     ctx.restore();
+  }
+  /* Touchdown celebration: confetti cannons from both sides */
+  if(SIM.celebration){
+    var cel = SIM.celebration, celMs = Date.now() - cel.startedAt;
+    if(celMs < cel.duration){
+      cel.pieces.forEach(function(pc){
+        var age = (celMs - pc.delay) / 1000;
+        if(age < 0) return;
+        var startX = pc.left ? -8 - pc.x : W + 8 + pc.x;
+        var px2 = startX + pc.vx * age;
+        var py2 = H * 0.72 + pc.vy * age + 310 * age * age;
+        if(py2 > H + 14) return;
+        ctx.save(); ctx.translate(px2, py2); ctx.rotate(pc.rot + pc.spin * age);
+        ctx.globalAlpha = Math.max(0, Math.min(1, (cel.duration - celMs) / 500));
+        ctx.fillStyle = pc.color;
+        ctx.fillRect(-pc.size / 2, -pc.size / 4, pc.size, pc.size / 2);
+        ctx.restore();
+      });
+      ctx.globalAlpha = 1;
+      var pop = Math.min(1, celMs / 220), popScale = 0.75 + 0.25 * pop;
+      ctx.save(); ctx.translate(W / 2, H * 0.30); ctx.scale(popScale, popScale);
+      ctx.font = "900 34px Barlow, sans-serif"; ctx.textAlign = "center";
+      var tdText = "TOUCHDOWN " + cel.short + "!";
+      var tdW = ctx.measureText(tdText).width + 34;
+      ctx.fillStyle = "rgba(10,20,16,0.82)";
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(-tdW / 2, -30, tdW, 76, 14); else ctx.rect(-tdW / 2, -30, tdW, 76);
+      ctx.fill();
+      ctx.fillStyle = "#ffc72c"; ctx.fillText(tdText, 0, 4);
+      ctx.font = "800 16px Barlow, sans-serif"; ctx.fillStyle = "#ffffff";
+      ctx.fillText(cel.scorer + " scores!", 0, 30);
+      ctx.restore();
+    } else SIM.celebration = null;
   }
   /* Offense direction */
   ctx.fillStyle = "rgba(255,255,255,0.85)";
