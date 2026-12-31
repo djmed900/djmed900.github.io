@@ -231,7 +231,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 3.0.0 • DEV ZONE</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 3.0.1 • DEV ZONE</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -1867,7 +1867,7 @@ function buildSimActors(play){
           ? [[startX[role], ballOn + startDy[role]], [16, ballOn - 3.5], [34, ballOn - 3], [gapX2, ballOn + 1.5]]
           : [[startX[role], ballOn + startDy[role]], [gapX2, ballOn - 1], [gapX2, ballOn + 2]];
       } else if(isPass){
-        routePath = (paths[role] || []).slice();
+        routePath = [[startX[role], ballOn + startDy[role]]].concat(paths[role] || []);
         if(role === play.targetRole && play.catchPt){
           routePath = routePath.filter(function(pt){ return pt[1] <= play.catchPt[1] + 0.01; });
           if(!routePath.length || routePath[routePath.length - 1][1] < play.catchPt[1] - 0.01)
@@ -1954,8 +1954,13 @@ function buildSimActors(play){
         var isNearLB = sp.g === "LB" && play.depth < 13 && Math.abs(sx - targetSide) < 13;
         var breaks = play.outcome !== "sack" && (isAssigned || isNearSafety || isNearLB);
         if(isDP && play.outcome === "int" && play.intByDP) breaks = true;
-        if(isDP && play.outcome !== "int" && play.outcome !== "sack" && Math.random() < 0.14){
-          keys = [[0, sx, sy], [0.45, sx, ballOn - 1], [0.62, 28.5, ballOn - 5.5], [0.82, 27.5, ballOn - 6], [1, 27, ballOn - 4]]; /* DP blitz */
+        if(isDP && play.outcome !== "int" && play.outcome !== "sack" && sp.g !== "S" && sp.g !== "CB" && Math.random() < 0.14){
+          /* DP blitz: creeps toward the line pre-snap, shoots his gap, and
+             arrives as pressure — he does not teleport to the QB. */
+          var gapB = sx < 26.65 ? 23.5 : 29.8;
+          keys = [[0, sx, sy], [0.30, sx + (gapB - sx) * 0.35, sy - (sy - (ballOn + 2.2)) * 0.55],
+            [0.50, gapB, ballOn - 0.8], [0.68, gapB + (26.65 - gapB) * 0.55, ballOn - 4.2],
+            [0.84, 27.3, ballOn - 5.6], [1, 27, ballOn - 4.2]];
         } else if(breaks && play.catchPt){
           var off = (isDP && play.outcome === "int" && play.intByDP) ? [0, 0]
             : isAssigned ? [(sx < 26.65 ? -1.0 : 1.0), 1.2]
@@ -1963,8 +1968,9 @@ function buildSimActors(play){
           var breakPt = clampPt([play.catchPt[0] + off[0], play.catchPt[1] + off[1]]);
           var finishPt = play.outcome === "complete" || play.outcome === "fumble" || play.outcome === "fumble-recovered"
             ? clampPt([play.endPt[0] + off[0] * 1.6, play.endPt[1] + off[1]]) : breakPt;
+          var midBreak = [atThrow[0] + (breakPt[0] - atThrow[0]) * 0.45, atThrow[1] + (breakPt[1] - atThrow[1]) * 0.45];
           keys = [[0, sx, sy], [0.45, coverPt(0.45)[0], coverPt(0.45)[1]], [0.62, atThrow[0], atThrow[1]],
-            [0.82, breakPt[0], breakPt[1]], [1, finishPt[0], finishPt[1]]];
+            [0.73, midBreak[0], midBreak[1]], [0.86, breakPt[0], breakPt[1]], [1, finishPt[0], finishPt[1]]];
         } else {
           var stay82 = coverPt(0.82), stayEnd = coverPt(1);
           if(play.outcome === "complete" || play.outcome === "fumble" || play.outcome === "fumble-recovered")
