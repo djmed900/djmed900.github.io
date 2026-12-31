@@ -232,7 +232,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 1.5.0</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.0.0</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -402,6 +402,15 @@
           <button class="btn-outline" id="simSkipBtn">⏭ Sim to End</button>
           <button class="btn-outline hidden" id="simNewOppBtn">🎲 New Opponent</button>
         </div>
+        <div class="sim-controls" id="seasonControls">
+          <button class="btn-dark" id="seasonStartBtn">🏆 Start 17-Game Season</button>
+          <button class="btn-outline hidden" id="seasonNextBtn">➡ Next Week</button>
+          <button class="btn-outline hidden" id="seasonRestBtn">⏩ Sim Rest of Season</button>
+        </div>
+        <div id="seasonPanel" class="hidden" style="margin-top:10px"></div>
+        <h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px;font-size:15px">Win Probability</h3>
+        <canvas id="simWpCanvas" width="640" height="150" style="width:100%;height:auto;background:rgba(10,20,16,.55);border-radius:10px" aria-label="Live win probability graph"></canvas>
+        <div id="simWpLabel" style="font-size:12px;opacity:.8;margin-top:3px"></div>
       </div>
       <div>
         <div class="sim-box" id="simBox"></div>
@@ -1106,7 +1115,21 @@ function simRatings(lineup){
   per.DP  = 7 + (raw.DP - 12) * 0.45;
   ["QB","RB","WR1","WR2","TE","OL"].forEach(function(k){ off += per[k]; });
   def = per.BASE + per.DP;
-  return { per:per, raw:raw, off:off, def:def, total:off + def };
+  /* Chemistry: picks from the same real NFL team stack. */
+  var chemPairs = [], chemBonus = 0;
+  var chemWeights = { "QB-WR1":1.2, "QB-WR2":1.0, "QB-TE":0.8, "QB-RB":0.7, "OL-RB":1.0, "OL-QB":0.8, "BASE-DP":1.0 };
+  var roleIds = ROLES.map(function(r){ return r.id; });
+  for(var i = 0; i < roleIds.length; i++) for(var j = i + 1; j < roleIds.length; j++){
+    var a = lineup[roleIds[i]], b = lineup[roleIds[j]];
+    if(a && b && a.teamAbbr && a.teamAbbr === b.teamAbbr){
+      var key = roleIds[i] + "-" + roleIds[j];
+      chemPairs.push(roleIds[i] + "+" + roleIds[j] + " (" + a.teamAbbr + ")");
+      chemBonus += chemWeights[key] || 0.5;
+    }
+  }
+  chemBonus = Math.min(3, chemBonus);
+  off += chemBonus * 0.75; def += chemBonus * 0.25;
+  return { per:per, raw:raw, off:off, def:def, total:off + def, chemistry:{ bonus:chemBonus, pairs:chemPairs } };
 }
 function simMakePick(p, team){
   return { name:p.full_name, detail:p.position || "", teamName:team.name, teamAbbr:team.abbr,
@@ -1136,7 +1159,7 @@ function buildOpponentLineup(team){
 }
 function simTeamObj(name, short, color, lineup){
   var r = simRatings(lineup);
-  return { name:name, short:short, color:color, lineup:lineup, per:r.per, raw:r.raw, off:r.off, def:r.def, total:r.total };
+  return { name:name, short:short, color:color, lineup:lineup, per:r.per, raw:r.raw, off:r.off, def:r.def, total:r.total, chemistry:r.chemistry };
 }
 function simInitStats(team){
   var out = {};
@@ -1144,11 +1167,20 @@ function simInitStats(team){
     var p = team.lineup[r.id];
     out[r.id] = { role:r.id, name:p ? p.name : r.id, number:(p && p.number != null ? p.number : (SIM_FALLBACK_NUM[r.id] || null)),
       proj:(team.raw ? team.raw[r.id] : team.per[r.id]), att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
-      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fum:0, fumLost:0, ff:0 };
+      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fum:0, fumLost:0, ff:0, returnTD:0 };
   });
   return out;
 }
-function prepareSim(kind){
+var SEASON = null;
+function simRollWeather(week){
+  var late = week && week >= 12;
+  var roll = Math.random();
+  if(late ? roll < 0.22 : roll < 0.12) return { kind:"snow", label:"❄️ Snow", deepComp:-0.06, int:0.008, fg:-0.12, punt:-6, run:0.2 };
+  if(roll < 0.30) return { kind:"wind", label:"💨 Wind", deepComp:-0.05, int:0.006, fg:-0.10, punt:-4, run:0.1 };
+  if(roll < 0.45) return { kind:"rain", label:"🌧️ Rain", deepComp:-0.03, int:0.005, fg:-0.05, punt:-2, run:0.1, fum:0.004 };
+  return { kind:"clear", label:"☀️ Clear", deepComp:0, int:0, fg:0, punt:0, run:0 };
+}
+function prepareSim(kind, seasonOpp){
   stopSimAnimation();
   var a, b;
   if(kind === "vs"){
@@ -1156,9 +1188,16 @@ function prepareSim(kind){
     b = simTeamObj("Player 2", "P2", "#38bdf8", vs.lineups.P2);
   } else {
     a = simTeamObj("Your Team", "YOU", "#ffc72c", state.lineup);
-    var opp = TEAMS.length ? simPick(TEAMS) : null;
+    var opp = seasonOpp || (TEAMS.length ? simPick(TEAMS) : null);
     if(!opp) return;
     b = simTeamObj(opp.name, opp.abbr, opp.color, buildOpponentLineup(opp));
+    /* A real NFL roster is already cohesive — cap its chemistry at a baseline
+       so a drafted stack is a bonus, not just catching up. */
+    if(b.chemistry.bonus > 1.5){
+      var chemExcess = b.chemistry.bonus - 1.5;
+      b.off -= chemExcess * 0.75; b.def -= chemExcess * 0.25; b.total -= chemExcess;
+      b.chemistry = { bonus:1.5, pairs:["current roster"] };
+    }
   }
   var margin = simClamp((a.total - b.total) * 0.55, -18, 18);
   var probA = simClamp(1 / (1 + Math.exp(-margin / 7)), 0.10, 0.90);
@@ -1166,14 +1205,17 @@ function prepareSim(kind){
     proj:[Math.max(3, Math.round(21 + margin / 2)), Math.max(3, Math.round(21 - margin / 2))],
     poss:0, opening:0, q:1, clock:600, ballOn:25, down:1, toGo:10, score:[0, 0],
     stats:[simInitStats(a), simInitStats(b)], log:[], plays:0, form:[0, 0],
+    weather:simRollWeather(SEASON && kind === "solo" ? SEASON.idx + 1 : null),
+    wpHistory:[], mvp:null, recorded:false,
     started:false, running:false, paused:false, over:false, play:null, preview:null,
     phase:"idle", playT:0, pauseT:0, pauseNeed:700, celebration:null, camY:7 };
   $("simPanel").classList.remove("hidden");
   $("simNewOppBtn").classList.toggle("hidden", kind !== "solo");
+  SIM.wpHistory = [{ label:"Kickoff", prob:probA }];
   SIM.preview = createSimPlay();
   renderSimAll();
   simBanner("Matchup set — offense attacks upward",
-    a.name + " vs " + b.name + ". Press Start Sim and watch the circles run their routes.");
+    a.name + " vs " + b.name + " • " + SIM.weather.label + ". Press Start Sim and watch the circles run their routes.");
 }
 function stopSimAnimation(){ if(simRaf) cancelAnimationFrame(simRaf); simRaf = null; }
 function stopSim(){
@@ -1208,8 +1250,8 @@ function simStatLine(st){
   if(st.role === "RB") return (st.car || st.tgt) ? (st.car + " car, " + st.rushYds + " yds, " + st.rushTD + " TD" + (st.tgt ? " • " + st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds" : "") + fumTxt) : "—";
   if(st.role === "WR1" || st.role === "WR2" || st.role === "TE") return st.tgt ? (st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds, " + st.recTD + " TD" + (st.car ? " • " + st.car + " car, " + st.rushYds + " yds" : "") + fumTxt) : "—";
   if(st.role === "OL") return SIM.started ? ("Unit: " + st.sacks + " sack" + (st.sacks === 1 ? "" : "s") + " allowed") : "Full unit (6 circles)";
-  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "")) : "Full unit (11 circles)";
-  if(st.role === "DP") return SIM.started ? (st.tackles + " tackles, " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "")) : "Star defender ★";
+  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "") + (st.returnTD ? ", " + st.returnTD + " return TD" : "")) : "Full unit (11 circles)";
+  if(st.role === "DP") return SIM.started ? (st.tackles + " tackles, " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "") + (st.returnTD ? ", " + st.returnTD + " return TD" : "")) : "Star defender ★";
   return "—";
 }
 function renderSimBox(){
@@ -1234,7 +1276,10 @@ function renderSimAll(){
     "<div>Projected: <b>" + esc(a.short) + " " + SIM.proj[0] + " — " + SIM.proj[1] + " " + esc(b.short) + "</b></div>" +
     "<div>Win chance: <b>" + esc(a.short) + " " + Math.round(SIM.probA * 100) + "%</b> • " + esc(b.short) + " " + Math.round((1 - SIM.probA) * 100) + "%</div>" +
     "<div>🚨 Upset chance for " + esc(fav === a ? b.short : a.short) + ": <b>" + upsetPct + "%</b></div>" +
-    "<div>Projected strength: " + esc(a.short) + " " + fmt1(a.total) + " • " + esc(b.short) + " " + fmt1(b.total) + " eff. pts/gm</div>";
+    "<div>Projected strength: " + esc(a.short) + " " + fmt1(a.total) + " • " + esc(b.short) + " " + fmt1(b.total) + " eff. pts/gm</div>" +
+    "<div>Weather: <b>" + esc(SIM.weather.label) + "</b>" + (SIM.weather.kind === "clear" ? "" : " — deep passing and kicking suffer") + "</div>" +
+    "<div>Chemistry: " + esc(a.short) + " +" + fmt1(a.chemistry.bonus) + (a.chemistry.pairs.length ? " (" + esc(a.chemistry.pairs.join(", ")) + ")" : "") +
+    " • " + esc(b.short) + " +" + fmt1(b.chemistry.bonus) + (b.chemistry.pairs.length ? " (" + esc(b.chemistry.pairs.join(", ")) + ")" : "") + "</div>";
   $("simNameA").textContent = a.name; $("simNameB").textContent = b.name;
   $("simScoreA").textContent = SIM.score[0]; $("simScoreB").textContent = SIM.score[1];
   $("simPossA").textContent = (!SIM.over && SIM.poss === 0) ? "🏈" : "";
@@ -1249,6 +1294,57 @@ function renderSimAll(){
     : !SIM.started ? "▶ Start Sim"
     : SIM.paused ? "▶ Resume" : "⏸ Pause";
   drawSim(SIM.play ? SIM.playT : SIM.preview ? 0 : 1);
+  drawSimWp();
+  $("seasonControls").classList.toggle("hidden", SIM.kind !== "solo");
+  renderSeasonPanel();
+}
+function simWinProb(){
+  if(SIM.over) return SIM.score[0] > SIM.score[1] ? 1 : 0;
+  var totalClock = 2400;
+  var remaining = Math.max(0, (4 - Math.min(4, SIM.q)) * 600 + Math.max(0, SIM.clock));
+  var frac = SIM.q > 4 ? 0.08 : Math.max(0.03, remaining / totalClock);
+  var diff = SIM.score[0] - SIM.score[1];
+  var possAdj = (SIM.poss === 0 ? 1 : -1) * ((SIM.ballOn - 50) / 50 * 2.2 - (SIM.down - 1) * 0.35);
+  var expected = SIM.margin * frac;
+  var denom = 7 * Math.sqrt(Math.max(0.08, frac));
+  return simClamp(1 / (1 + Math.exp(-(diff + expected + possAdj) / denom)), 0.01, 0.99);
+}
+function drawSimWp(){
+  var c = $("simWpCanvas"); if(!c || !SIM) return;
+  var ctx = c.getContext("2d"), W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.setLineDash([5,5]); ctx.beginPath();
+  ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke(); ctx.setLineDash([]);
+  var hist = SIM.wpHistory && SIM.wpHistory.length ? SIM.wpHistory : [{ prob:SIM.probA }];
+  ctx.strokeStyle = "#ffc72c"; ctx.lineWidth = 3; ctx.beginPath();
+  hist.forEach(function(pt, i){
+    var x = hist.length === 1 ? 0 : i / (hist.length - 1) * (W - 8) + 4;
+    var y = H - pt.prob * (H - 14) - 7;
+    if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  var last = hist[hist.length - 1].prob;
+  ctx.fillStyle = "#ffc72c"; ctx.beginPath();
+  ctx.arc(hist.length === 1 ? 4 : W - 4, H - last * (H - 14) - 7, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.font = "700 13px Barlow, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.fillText(SIM.teams[0].short + " " + Math.round(last * 100) + "%", 8, 17);
+  ctx.fillText(SIM.teams[1].short + " " + Math.round((1 - last) * 100) + "%", 8, H - 7);
+  var lbl = $("simWpLabel");
+  if(lbl) lbl.textContent = "Live win probability for " + SIM.teams[0].name + " — updates every play from score, clock, field position and projection.";
+}
+function simMvp(){
+  var best = null;
+  SIM.teams.forEach(function(team, ti){
+    ROLES.forEach(function(r){
+      var st = SIM.stats[ti][r.id];
+      var score = st.passYds / 25 + st.passTD * 4 - st.ints * 2 + st.rushYds / 10 + st.rushTD * 6 +
+        st.recYds / 10 + st.recTD * 6 + st.rec + st.tackles + st.sacks * 3 + st.takeaways * 4 + st.returnTD * 6 - st.fumLost * 2;
+      if(r.id === "OL") score = Math.max(0, 6 - st.sacks * 2);
+      if(r.id === "BASE") score = st.sacks * 2 + st.takeaways * 4 + st.returnTD * 6;
+      if(!best || score > best.score) best = { name:st.name, role:r.id, team:team.name, score:score, line:simStatLine(st) };
+    });
+  });
+  return best;
 }
 function simAdv(poss){
   var me = SIM.teams[poss], op = SIM.teams[1 - poss];
@@ -1341,7 +1437,7 @@ function createSimPlay(){
     var goForIt = (SIM.toGo <= 2 && ballOn >= 45) || (late && diff < 0) || (SIM.q > 4);
     if(!goForIt && ballOn >= 58){
       var dist = Math.round(100 - ballOn + 17);
-      var pGood = simClamp(0.97 - Math.max(0, dist - 30) * 0.018, 0.35, 0.97);
+      var pGood = simClamp(0.97 - Math.max(0, dist - 30) * 0.018 + (SIM.weather ? SIM.weather.fg : 0), 0.25, 0.97);
       play.kind = "fg"; play.name = "Field Goal Attempt • " + dist + " yards";
       play.outcome = Math.random() < pGood ? "fg-good" : "fg-miss";
       play.clockUse = 12;
@@ -1351,7 +1447,7 @@ function createSimPlay(){
       buildSimActors(play); return play;
     }
     if(!goForIt){
-      var net = Math.round(simRand(36, 49));
+      var net = Math.round(simRand(36, 49) + (SIM.weather ? SIM.weather.punt : 0));
       play.kind = "punt"; play.name = "Punt";
       play.outcome = "punt"; play.clockUse = 14;
       play.puntTo = ballOn + net;
@@ -1386,7 +1482,7 @@ function createSimPlay(){
     play.depth = depth;
     var defEdge = op.def - 13;
     var sackP = simClamp(0.055 - (me.per.OL - 26) * 0.0042 + defEdge * 0.0025 - adv * 0.006, 0.018, 0.125);
-    var intP = simClamp(0.019 + Math.max(0, depth) * 0.0007 - (me.per.QB - 16) * 0.0011 + defEdge * 0.0012 - adv * 0.004, 0.006, 0.055);
+    var intP = simClamp(0.019 + Math.max(0, depth) * 0.0007 - (me.per.QB - 16) * 0.0011 + defEdge * 0.0012 - adv * 0.004 + (SIM.weather ? SIM.weather.int : 0), 0.006, 0.06);
     var qbName = simLast(me.lineup.QB.name), tgtName = simLast(me.lineup[target].name);
     if(Math.random() < sackP){
       play.outcome = "sack"; play.gain = -Math.round(simRand(4, 9));
@@ -1399,7 +1495,8 @@ function createSimPlay(){
       play.text = "INTERCEPTED! " + qbName + "'s pass for " + tgtName + " is picked off by " + (play.intByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + "!";
       play.clockUse = Math.round(simRand(12, 22));
     } else {
-      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025, 0.34, 0.84);
+      var weatherComp = (SIM.weather && depth >= 12) ? SIM.weather.deepComp : 0;
+      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025 + weatherComp, 0.32, 0.84);
       if(Math.random() < compP){
         var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22) * simClamp(1 - defEdge * 0.025, 0.82, 1.12)));
         if(Math.random() < simClamp(0.07 - defEdge * 0.004, 0.035, 0.10)) yac += Math.round(simRand(10, 26));
@@ -1409,7 +1506,7 @@ function createSimPlay(){
         var td = play.gain >= 100 - ballOn;
         play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
         if(td){ play.scorerRole = target; play.scorerName = me.lineup[target].name; }
-        if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008, 0.003, 0.018)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
+        if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.003, 0.022)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
         play.clockUse = Math.round(simRand(25, 43));
       } else {
         play.outcome = "incomplete"; play.gain = 0;
@@ -1425,7 +1522,7 @@ function createSimPlay(){
     play.carrierRole = rtpl.carrier;
     var skill = (me.per[rtpl.carrier] - (rtpl.carrier === "RB" ? 13 : 12)) * 0.14;
     var runDefEdge = op.def - 13;
-    var gain = Math.round(simGauss() * 3.4 + 4.55 + adv + skill + (me.per.OL - 26) * 0.09 - runDefEdge * 0.10);
+    var gain = Math.round(simGauss() * 3.4 + 4.55 + adv + skill + (me.per.OL - 26) * 0.09 - runDefEdge * 0.10 + (SIM.weather ? SIM.weather.run : 0));
     if(Math.random() < simClamp(0.06 - runDefEdge * 0.004, 0.03, 0.09)) gain += Math.round(simRand(12, 34));
     play.gain = simClamp(gain, -4, 100 - ballOn);
     play.outcome = "run";
@@ -1433,7 +1530,7 @@ function createSimPlay(){
     var rtd = play.gain >= 100 - ballOn;
     play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
     if(rtd){ play.scorerRole = rtpl.carrier; play.scorerName = me.lineup[rtpl.carrier].name; }
-    if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009, 0.004, 0.02)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
+    if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.004, 0.024)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
     play.clockUse = Math.round(simRand(30, 47));
   }
   if(late && diff <= 0 && play.outcome !== "complete" && play.outcome !== "run") play.clockUse = Math.min(play.clockUse, 16);
@@ -1441,7 +1538,26 @@ function createSimPlay(){
   buildSimActors(play);
   return play;
 }
+function simMaybeReturnTD(play){
+  if(play.returnChecked) return;
+  play.returnChecked = true;
+  if(play.outcome !== "int" && play.outcome !== "fumble") return;
+  var spot = play.ballOn + play.gain;
+  var chance = play.outcome === "int"
+    ? simClamp(0.08 + (50 - spot) * 0.004, 0.03, 0.28)
+    : simClamp(0.06 + (50 - spot) * 0.003, 0.02, 0.20);
+  if(Math.random() < chance){
+    play.returnTD = true;
+    var op = SIM.teams[1 - play.poss];
+    play.returnScorerRole = (play.intByDP || play.fumbleByDP) ? "DP" : "BASE";
+    play.returnScorerName = play.returnScorerRole === "DP" ? op.lineup.DP.name : op.lineup.BASE.name;
+    play.text += play.outcome === "int"
+      ? " PICK-SIX! " + simLast(play.returnScorerName) + " takes it all the way back — TOUCHDOWN " + op.short + "!"
+      : " SCOOP AND SCORE! " + simLast(play.returnScorerName) + " returns it for a TOUCHDOWN " + op.short + "!";
+  }
+}
 function buildSimActors(play){
+  simMaybeReturnTD(play);
   var poss = play.poss, me = SIM.teams[poss], op = SIM.teams[1 - poss], ballOn = play.ballOn;
   var actors = [];
   var num = function(role){ var p = me.lineup[role]; return (p && p.number != null) ? p.number : SIM_FALLBACK_NUM[role]; };
@@ -1636,6 +1752,23 @@ function buildSimActors(play){
       op.color, "def", sx, sy, path,
       { big:sp.g === "DL", star:isDP, showLabel:isDP, speed:isDP ? 1.04 : 0.96, keys:keys }));
   });
+  if(play.returnTD && play.catchPt){
+    play.endPt = [play.catchPt[0], -4];
+    var scorerActor = null, bestDist = 1e9;
+    actors.forEach(function(a){
+      if(a.side !== "def") return;
+      if(play.returnScorerRole === "DP" && a.role === "DP") scorerActor = a;
+      var pos = simActorPos(a, 0.82);
+      var d = Math.abs(pos[0] - play.catchPt[0]) + Math.abs(pos[1] - play.catchPt[1]);
+      if(play.returnScorerRole !== "DP" && d < bestDist){ bestDist = d; scorerActor = a; }
+    });
+    if(scorerActor){
+      var startPos = simActorPos(scorerActor, 0);
+      scorerActor.keys = [[0, startPos[0], startPos[1]], [0.62, play.catchPt[0], play.catchPt[1] + 2],
+        [0.82, play.catchPt[0], play.catchPt[1]], [1, play.endPt[0], play.endPt[1]]];
+      play.returnActor = scorerActor;
+    }
+  }
   play.actors = actors;
   /* Ball choreography */
   if(play.kind === "pass" && play.outcome !== "sack")
@@ -1683,6 +1816,24 @@ function applySimPlay(play){
     if(play.fumbleByDP){ opp.DP.takeaways++; opp.DP.tackles++; opp.DP.ff++; }
   }
   if(!td && (play.outcome === "complete" || play.outcome === "run") && Math.random() < 0.22) opp.DP.tackles++;
+  var defTD = !!play.returnTD;
+  if(defTD){
+    SIM.score[other] += 7; scored = true;
+    opp.BASE.returnTD++;
+    if(play.returnScorerRole === "DP") opp.DP.returnTD++;
+    if(!SIM.quiet){
+      var confColors2 = [op.color, "#ffc72c", "#ffffff", "#38bdf8", "#f472b6"];
+      SIM.celebration = { team:op.name, short:op.short, scorer:play.returnScorerName || op.name,
+        startedAt:Date.now(), duration:2600,
+        pieces:Array.from({ length:110 }, function(_, i){
+          var left = i % 2 === 0;
+          return { left:left, delay:Math.random() * 450, x:Math.random() * 26,
+            vx:(left ? 1 : -1) * (55 + Math.random() * 130), vy:-(150 + Math.random() * 190),
+            size:4 + Math.random() * 6, rot:Math.random() * Math.PI, spin:(Math.random() - 0.5) * 14,
+            color:confColors2[i % confColors2.length] };
+        }) };
+    }
+  }
   if(td){
     SIM.score[poss] += 7; scored = true;
     if(!SIM.quiet){
@@ -1703,7 +1854,9 @@ function applySimPlay(play){
   /* Next possession / down */
   var nextPoss = poss, nextBall = play.ballOn + play.gain, nextDown = play.down + 1, nextToGo = play.toGo - play.gain;
   var turnover = false;
-  if(td || play.outcome === "fg-good"){
+  if(defTD){
+    nextPoss = poss; nextBall = 25; nextDown = 1; nextToGo = 10; turnover = true;
+  } else if(td || play.outcome === "fg-good"){
     nextPoss = other; nextBall = 25; nextDown = 1; nextToGo = 10;
     var diffAfter = SIM.score[poss] - SIM.score[other];
     if(SIM.q === 4 && SIM.clock > 0 && SIM.clock < 150 && diffAfter < 0 && diffAfter >= -8 && Math.random() < 0.18){
@@ -1749,8 +1902,10 @@ function applySimPlay(play){
     }
     else { SIM.clock = 300; simLogAdd("Still tied in OT — we play on, next score wins.", false); }
   }
-  if(td) simBanner("🏈 TOUCHDOWN " + me.name + "!", (play.scorerName || me.name) + " scores! " + play.text);
+  if(defTD) simBanner("🏈 TOUCHDOWN " + op.name + "!", (play.returnScorerName || op.name) + " scores on the return! " + play.text);
+  else if(td) simBanner("🏈 TOUCHDOWN " + me.name + "!", (play.scorerName || me.name) + " scores! " + play.text);
   else simBanner(play.name, play.text);
+  if(SIM.wpHistory) SIM.wpHistory.push({ label:simClockText(), prob:simWinProb() });
   renderSimAll();
 }
 function finishSim(){
@@ -1763,8 +1918,14 @@ function finishSim(){
     Math.max(SIM.score[0], SIM.score[1]) + "–" + Math.min(SIM.score[0], SIM.score[1]) +
     " (projected " + a.short + " " + SIM.proj[0] + "–" + SIM.proj[1] + " " + b.short + ")" +
     (upset ? " — the " + Math.round((1 - winnerProb) * 100) + "% favorite goes down. That's the small upset chance cashing in!" : " — the projection holds.");
+  SIM.mvp = simMvp();
+  if(SIM.mvp){
+    finalText += " ⭐ MVP: " + SIM.mvp.name + " (" + SIM.mvp.role + ", " + SIM.mvp.team + ") — " + SIM.mvp.line + ".";
+    simLogAdd("⭐ Game MVP: " + SIM.mvp.name + " (" + SIM.mvp.role + ", " + SIM.mvp.team + ") — " + SIM.mvp.line + ".", true);
+  }
   simLogAdd("FINAL: " + a.short + " " + SIM.score[0] + ", " + b.short + " " + SIM.score[1] + ". " + finalText, true);
   simBanner("Final", finalText);
+  if(SEASON && SIM.kind === "solo" && !SIM.recorded) recordSeasonGame();
 }
 function simResetForStart(){
   SIM.poss = 0; SIM.opening = 0; SIM.q = 1; SIM.clock = 600; SIM.ballOn = 25;
@@ -1772,6 +1933,7 @@ function simResetForStart(){
   SIM.stats = [simInitStats(SIM.teams[0]), simInitStats(SIM.teams[1])];
   SIM.form = [simClamp(simGauss() * 0.3, -0.7, 0.7), simClamp(simGauss() * 0.3, -0.7, 0.7)];
   SIM.over = false; SIM.play = null; SIM.preview = null; SIM.lastPlay = null; SIM.celebration = null; SIM.camY = 7;
+  SIM.wpHistory = [{ label:"Kickoff", prob:SIM.probA }]; SIM.mvp = null;
 }
 function startSim(){
   if(!SIM) return;
@@ -1814,7 +1976,7 @@ function simLoop(ts){
         SIM.playT = 1;
         drawSim(1);
         var finished = SIM.play;
-        var finishedTD = (finished.outcome === "complete" || finished.outcome === "run") && finished.gain >= 100 - finished.ballOn;
+        var finishedTD = finished.returnTD || ((finished.outcome === "complete" || finished.outcome === "run") && finished.gain >= 100 - finished.ballOn);
         SIM.phase = "pause"; SIM.pauseT = 0;
         SIM.pauseNeed = 700 + (finishedTD ? 1800 * speed : 0);
         applySimPlay(finished);
@@ -1847,6 +2009,120 @@ function simToEnd(){
   renderSimAll();
   drawSim(1);
 }
+
+/* ---- 17-game season mode ---- */
+function seasonAggInit(){
+  var out = {};
+  ROLES.forEach(function(r){ out[r.id] = { att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
+    tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fumLost:0, ff:0, returnTD:0 }; });
+  return out;
+}
+function startSeason(){
+  if(!SIM || SIM.kind !== "solo" || ROLES.some(function(r){ return !state.lineup[r.id]; })){
+    toast("Draft your full solo team first, then start the season."); return;
+  }
+  var pool = TEAMS.slice();
+  for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+  SEASON = { schedule:pool.slice(0, 17), idx:0, results:[], agg:seasonAggInit(), complete:false };
+  prepareSeasonGame();
+  toast("Season schedule set — 17 current NFL teams, current rosters. Week 1 is ready.");
+}
+function prepareSeasonGame(){
+  if(!SEASON) return;
+  var opp = SEASON.schedule[SEASON.idx];
+  prepareSim("solo", opp);
+  simBanner("Week " + (SEASON.idx + 1) + " of 17 — " + SIM.weather.label,
+    "Your Team vs " + opp.name + " (current roster). Press Start Sim, or Sim to End.");
+  renderSeasonPanel();
+}
+function recordSeasonGame(){
+  if(!SEASON || SIM.recorded) return;
+  SIM.recorded = true;
+  var opp = SEASON.schedule[SEASON.idx];
+  SEASON.results.push({ week:SEASON.idx + 1, opp:opp.name, abbr:opp.abbr, us:SIM.score[0], them:SIM.score[1],
+    win:SIM.score[0] > SIM.score[1], weather:SIM.weather.label,
+    mvp:SIM.mvp ? SIM.mvp.name : "" });
+  ROLES.forEach(function(r){
+    var st = SIM.stats[0][r.id], ag = SEASON.agg[r.id];
+    Object.keys(ag).forEach(function(k){ ag[k] += st[k] || 0; });
+  });
+  if(SEASON.results.length >= 17) SEASON.complete = true;
+  renderSeasonPanel();
+}
+function nextSeasonWeek(){
+  if(!SEASON || SEASON.complete) return;
+  if(SEASON.results.length <= SEASON.idx){ toast("Finish this week's game first."); return; }
+  SEASON.idx++;
+  prepareSeasonGame();
+}
+function simRestOfSeason(){
+  if(!SEASON) return;
+  var guard = 0;
+  while(!SEASON.complete && guard++ < 20){
+    if(!SIM.over) simToEnd();
+    if(SEASON.complete) break;
+    SEASON.idx++;
+    prepareSeasonGame();
+  }
+  renderSeasonPanel();
+  renderSimAll();
+}
+function renderSeasonPanel(){
+  var panel = $("seasonPanel");
+  var nextBtn = $("seasonNextBtn"), restBtn = $("seasonRestBtn"), startBtn = $("seasonStartBtn");
+  if(!SEASON || !SIM || SIM.kind !== "solo"){
+    panel.classList.add("hidden");
+    nextBtn.classList.add("hidden"); restBtn.classList.add("hidden");
+    startBtn.textContent = "🏆 Start 17-Game Season";
+    return;
+  }
+  panel.classList.remove("hidden");
+  var wins = SEASON.results.filter(function(r){ return r.win; }).length;
+  var losses = SEASON.results.length - wins;
+  var pf = SEASON.results.reduce(function(s, r){ return s + r.us; }, 0);
+  var pa = SEASON.results.reduce(function(s, r){ return s + r.them; }, 0);
+  startBtn.textContent = "↻ Restart Season (new schedule)";
+  nextBtn.classList.toggle("hidden", SEASON.complete || SEASON.results.length <= SEASON.idx);
+  restBtn.classList.toggle("hidden", SEASON.complete);
+  var html = "<h3 style='font-family:Oswald,sans-serif;text-transform:uppercase;margin:4px 0'>🏆 17-Game Season — " +
+    wins + "-" + losses + " • PF " + pf + " • PA " + pa + " • Diff " + (pf - pa >= 0 ? "+" : "") + (pf - pa) + "</h3>";
+  if(SEASON.complete){
+    var verdict = wins === 17 ? "PERFECT 17-0! You built the undefeated team. 🏆"
+      : wins >= 14 ? "Elite season — a true Super Bowl favorite."
+      : wins >= 11 ? "Playoff-caliber season. The 17-0 dream lives on."
+      : wins >= 8 ? "A winning-ish grind. A few upgrades from contention."
+      : wins >= 5 ? "Rough year. The draft board giveth, the schedule taketh away."
+      : "Full rebuild territory. At least the confetti was nice.";
+    html += "<p><b>Season complete: " + wins + "-" + losses + ".</b> " + esc(verdict) + "</p>";
+  } else {
+    html += "<p style='margin:2px 0'>Week " + (SEASON.idx + 1) + " of 17 vs <b>" + esc(SEASON.schedule[SEASON.idx].name) +
+      "</b> — every opponent is a current NFL team with its current roster (best lineup by projection). Watch the game or sim to the end, then hit Next Week.</p>";
+  }
+  html += "<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:8px 0'>";
+  SEASON.schedule.forEach(function(opp, i){
+    var r = SEASON.results[i];
+    var bg = r ? (r.win ? "rgba(34,197,94,.22)" : "rgba(239,68,68,.22)") : (i === SEASON.idx && !SEASON.complete ? "rgba(255,199,44,.25)" : "rgba(255,255,255,.07)");
+    html += "<div style='background:" + bg + ";border-radius:8px;padding:6px 8px;font-size:12px'><b>Wk " + (i + 1) + " vs " + esc(opp.abbr) + "</b><br>" +
+      (r ? (r.win ? "W " : "L ") + r.us + "-" + r.them + " • " + esc(r.weather) : esc(opp.name)) + "</div>";
+  });
+  html += "</div>";
+  if(SEASON.results.length){
+    html += "<h4 style='margin:8px 0 4px'>Your season totals</h4><table style='width:100%;font-size:12px;border-collapse:collapse'><tbody>";
+    ROLES.forEach(function(r){
+      var ag = SEASON.agg[r.id], line = "—";
+      if(r.id === "QB") line = ag.comp + "/" + ag.att + ", " + ag.passYds + " pass yds, " + ag.passTD + " TD, " + ag.ints + " INT";
+      else if(r.id === "RB") line = ag.car + " car, " + ag.rushYds + " yds, " + ag.rushTD + " TD • " + ag.rec + " rec, " + ag.recYds + " yds";
+      else if(r.id === "WR1" || r.id === "WR2" || r.id === "TE") line = ag.rec + "/" + ag.tgt + " rec, " + ag.recYds + " yds, " + ag.recTD + " TD";
+      else if(r.id === "OL") line = ag.sacks + " sacks allowed";
+      else if(r.id === "BASE") line = ag.sacks + " sacks, " + ag.takeaways + " takeaways, " + ag.returnTD + " return TD";
+      else if(r.id === "DP") line = ag.tackles + " tackles, " + ag.sacks + " sacks, " + ag.takeaways + " takeaways, " + ag.returnTD + " return TD";
+      html += "<tr><td style='padding:2px 6px'><b>" + r.id + "</b></td><td style='padding:2px 6px'>" + esc(line) + "</td></tr>";
+    });
+    html += "</tbody></table>";
+  }
+  panel.innerHTML = html;
+}
+
 /* ---- Drawing the circles ---- */
 function simPointAlong(path, prog){
   if(!path || !path.length) return [26.65, 25];
@@ -2023,6 +2299,8 @@ function drawSim(t){
       var f = (t - 0.62) / 0.2;
       ballPos = [qbPos[0] + (b.catchPt[0] - qbPos[0]) * f, qbPos[1] + (b.catchPt[1] - qbPos[1]) * f];
       ballScale = 1 + Math.sin(f * Math.PI) * 0.55;
+    } else if(play.returnTD && play.returnActor){
+      ballPos = simActorPos(play.returnActor, t);
     } else if(b.outcome === "complete" || b.outcome === "fumble"){
       ballPos = positions["off:" + b.targetRole] || b.endPt;
     } else if(b.outcome === "int"){
@@ -2037,7 +2315,8 @@ function drawSim(t){
       var f2 = simClamp((t - 0.28) / 0.14, 0, 1);
       var qp = simActorPos(qb2, t), cp = simActorPos(carrier, t);
       ballPos = [qp[0] + (cp[0] - qp[0]) * f2, qp[1] + (cp[1] - qp[1]) * f2];
-    } else ballPos = carrier ? simActorPos(carrier, t) : b.endPt;
+    } else if(play.returnTD && play.returnActor && t >= 0.82) ballPos = simActorPos(play.returnActor, t);
+    else ballPos = carrier ? simActorPos(carrier, t) : b.endPt;
   } else if(b.mode === "punt" || b.mode === "fg"){
     if(t < 0.42) ballPos = b.from;
     else {
@@ -2059,6 +2338,38 @@ function drawSim(t){
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(-2.4, 0); ctx.lineTo(2.4, 0); ctx.stroke();
     ctx.restore();
+  }
+  /* Weather overlay */
+  if(SIM.weather && SIM.weather.kind !== "clear"){
+    var nowMs = Date.now();
+    ctx.save();
+    if(SIM.weather.kind === "snow"){
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      for(var wi = 0; wi < 90; wi++){
+        var wx = (wi * 73 + nowMs * 0.02 * (1 + wi % 3)) % (W + 20) - 10;
+        var wy = (wi * 47 + nowMs * 0.045 * (1 + wi % 4)) % (H + 20) - 10;
+        ctx.beginPath(); ctx.arc(wx, wy, 1.6 + (wi % 3), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if(SIM.weather.kind === "rain"){
+      ctx.strokeStyle = "rgba(165,220,255,.55)"; ctx.lineWidth = 1.4;
+      for(var ri = 0; ri < 80; ri++){
+        var rx = (ri * 61 + nowMs * 0.12) % (W + 30) - 15;
+        var ry = (ri * 43 + nowMs * 0.35) % (H + 30) - 15;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 13); ctx.stroke();
+      }
+    } else if(SIM.weather.kind === "wind"){
+      ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 2;
+      for(var gi = 0; gi < 22; gi++){
+        var gx = (gi * 97 + nowMs * 0.25) % (W + 90) - 45;
+        var gy = (gi * 53) % H;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx + 22, gy - 5, gx + 46, gy); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.font = "800 12px Barlow, sans-serif"; ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(255,255,255,.9)";
+    ctx.fillText(SIM.weather.label.toUpperCase(), W - 10, 16);
+    ctx.textAlign = "left";
   }
   /* Touchdown celebration: confetti cannons from both sides */
   if(SIM.celebration){
@@ -2100,7 +2411,10 @@ function drawSim(t){
 }
 $("simStartBtn").addEventListener("click", startSim);
 $("simSkipBtn").addEventListener("click", simToEnd);
-$("simNewOppBtn").addEventListener("click", function(){ prepareSim("solo"); toast("New opponent rolled — check the projection!"); });
+$("simNewOppBtn").addEventListener("click", function(){ SEASON = null; prepareSim("solo"); toast("New opponent rolled — check the projection!"); });
+$("seasonStartBtn").addEventListener("click", startSeason);
+$("seasonNextBtn").addEventListener("click", nextSeasonWeek);
+$("seasonRestBtn").addEventListener("click", simRestOfSeason);
 $("simSoloBtn").addEventListener("click", function(){
   if(!SIM || SIM.kind !== "solo") prepareSim("solo");
   $("simPanel").scrollIntoView({ behavior:"smooth" });
