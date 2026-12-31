@@ -230,7 +230,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.4.0</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.4.1</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -1156,9 +1156,33 @@ function buildOpponentLineup(team){
     DP: simBest(team.groups.DP, "DP", team, 1)[0] || null
   };
 }
+
+/* Player-specific ball security from live Sleeper stats: fumbles per touch,
+   shrunk toward league average (~1 per 120 touches) so small samples do not
+   explode. Multiplier clamps 0.45x (sure hands) to 2.2x (fumble-prone). */
+function simBallSecurity(pick){
+  if(!STATS || !pick || !pick.playerId) return 1;
+  var s = STATS[pick.playerId];
+  if(!s) return 1;
+  var touches = (s.rush_att || 0) + (s.rec || 0);
+  var rate = ((s.fum || 0) + 1) / (touches + 120);
+  return simClamp(rate / (1 / 120), 0.45, 2.2);
+}
+/* DP forced-fumble rate from live Sleeper idp_ff per game, shrunk toward a
+   typical starter rate. Multiplier clamps 0.5x to 2x. */
+function simDpForcedFumble(pick){
+  if(!STATS || !pick || !pick.playerId) return 1;
+  var s = STATS[pick.playerId];
+  if(!s) return 1;
+  var rate = ((s.idp_ff || 0) + 0.4) / ((s.gp || 0) + 6);
+  return simClamp(rate / 0.09, 0.5, 2);
+}
 function simTeamObj(name, short, color, lineup){
   var r = simRatings(lineup);
-  return { name:name, short:short, color:color, lineup:lineup, per:r.per, raw:r.raw, off:r.off, def:r.def, total:r.total, chemistry:r.chemistry };
+  var fumMult = {};
+  ROLES.forEach(function(role){ fumMult[role.id] = simBallSecurity(lineup[role.id]); });
+  return { name:name, short:short, color:color, lineup:lineup, per:r.per, raw:r.raw, off:r.off, def:r.def, total:r.total, chemistry:r.chemistry,
+    fumMult:fumMult, dpFFMult:simDpForcedFumble(lineup.DP) };
 }
 function simInitStats(team){
   var out = {};
@@ -1558,7 +1582,7 @@ function createSimPlay(){
         var td = play.gain >= 100 - ballOn;
         play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (play.breakaway ? " — HE'S GONE! Breakaway!" : play.deepShot && play.gain >= 35 ? " — the bomb connects!" : "") + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
         if(td){ play.scorerRole = target; play.scorerName = me.lineup[target].name; }
-        if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.003, 0.022)){ play.fumbleByDP = Math.random() < 0.35;
+        if(!td && Math.random() < simClamp((0.007 + defEdge * 0.0008 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0)) * (me.fumMult ? me.fumMult[target] : 1) * (0.7 + 0.3 * (op.dpFFMult || 1)), 0.002, 0.03)){ play.fumbleByDP = Math.random() < 0.35;
           if(Math.random() < 0.48){ play.outcome = "fumble-recovered"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — but " + me.name + " fall on it and keep the ball!"; }
           else { play.outcome = "fumble"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; } }
         play.clockUse = Math.round(simRand(25, 43));
@@ -1593,7 +1617,7 @@ function createSimPlay(){
     var rtd = play.gain >= 100 - ballOn;
     play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (play.breakaway ? " — HE'S GONE! Breakaway!" : "") + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
     if(rtd){ play.scorerRole = rtpl.carrier; play.scorerName = me.lineup[rtpl.carrier].name; }
-    if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.004, 0.024)){ play.fumbleByDP = Math.random() < 0.35;
+    if(!rtd && Math.random() < simClamp((0.009 + runDefEdge * 0.0009 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0)) * (me.fumMult ? me.fumMult[rtpl.carrier] : 1) * (0.7 + 0.3 * (op.dpFFMult || 1)), 0.002, 0.032)){ play.fumbleByDP = Math.random() < 0.35;
           if(Math.random() < 0.48){ play.outcome = "fumble-recovered"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — but " + me.name + " fall on it and keep the ball!"; }
           else { play.outcome = "fumble"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; } }
     play.clockUse = Math.round(simRand(30, 47));
