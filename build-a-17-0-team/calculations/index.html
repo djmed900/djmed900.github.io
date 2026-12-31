@@ -21,7 +21,7 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <span class="current" aria-current="page">Calculations</span>
 <a href="../patch-notes/">Patch Notes</a>
 </nav><div class="wrap">
-<div class="version">Version 2.4.1</div>
+<div class="version">Version 2.4.2</div>
 <h1>How the <span>Calculations</span> Work</h1>
 <p>Every percentage and formula in Build a 17-0 Team, out in the open. The sim is a probability model driven by live Sleeper projections — outcomes are rolled from these numbers, then animated. The animation never decides the result.</p>
 
@@ -100,7 +100,7 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <p class="formula">INT % = clamp(1.9% + depth × 0.07% − (QB − 16) × 0.11% + defense edge × 0.12% − adv × 0.4% + weather, 0.6%, 6%)</p>
 <p>An average QB throwing 15 yards deep in clear weather: about <b>3%</b>. The DP is credited with 35% of interceptions.</p>
 <h3>Completion</h3>
-<p class="formula">comp % = clamp(71.5% − depth × 0.85% + (target − 12) × 0.9% − defense edge × 0.5% + adv × 2.5% + weather, 32%, 84%)</p>
+<p class="formula">comp % = clamp(71.5% − depth × 0.85% + (target − role average) × 1.3% + (QB − 16) × 0.3% − defense edge × 0.5% + adv × 2.5% + weather + prevent 6%, 12%, 88%) — role averages: WR1 12, WR2 10, TE 8, RB 12, so the bonus means better than average for his role. Screens are a flat ~86%.</p>
 <p>Screens: 86% base, adjusted by defense edge, clamped 78–90%. Average target, average defense: 5 yards deep ≈ <b>67%</b> · 10 yards ≈ <b>63%</b> · 20 yards ≈ <b>55%</b>.</p>
 <h3>Yards after catch</h3>
 <ul>
