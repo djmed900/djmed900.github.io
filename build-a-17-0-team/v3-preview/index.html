@@ -2696,7 +2696,7 @@ function drawSim(t){
     ctx.save();
     ctx.strokeStyle = "rgba(125,211,252,0.35)"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
     ctx.beginPath();
-    ctx.ellipse(X(26.65), Y(play.ballOn - 4.6), X(9.5) - X(0), (Y(play.ballOn - 9.5) - Y(play.ballOn - 4.6)) * -1, 0, Math.PI * 0.08, Math.PI * 0.92);
+    ctx.ellipse(X(26.65), Y(play.ballOn - 4.6), X(9.5) - X(0), Math.abs(Y(play.ballOn - 9.5) - Y(play.ballOn - 4.6)), 0, Math.PI * 0.08, Math.PI * 0.92);
     ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
