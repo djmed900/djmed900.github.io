@@ -231,7 +231,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 3.0.0 DRAFT</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 3.0.0 • DEV ZONE</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -242,6 +242,39 @@
     </div>
     <div class="datastatus" id="dataStatus">Connecting to the Sleeper API for live rosters…</div>
   </header>
+<section id="devPanel" style="max-width:1100px;margin:14px auto;padding:14px 16px;border:2px dashed #ffc72c;border-radius:14px;background:rgba(255,199,44,.07)">
+  <h2 style="margin:0 0 4px;font-family:Oswald,sans-serif;text-transform:uppercase">🛠 Dev Zone</h2>
+  <p style="margin:0 0 10px;opacity:.85;font-size:13px">Hidden test page — same build as the live game plus these controls. Nothing here affects the main version.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <button class="btn" id="devAutoBest">⚡ Auto-draft best team</button>
+    <button class="btn-ghost" id="devAutoRandom">🎲 Auto-draft random team</button>
+    <button class="btn-ghost" id="devReset">↻ Reset draft</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+    <b>Weather:</b>
+    <button class="btn-ghost dev-weather" data-w="random">🎲 Random</button>
+    <button class="btn-ghost dev-weather" data-w="clear">☀️ Clear</button>
+    <button class="btn-ghost dev-weather" data-w="rain">🌧️ Rain</button>
+    <button class="btn-ghost dev-weather" data-w="wind">💨 Wind</button>
+    <button class="btn-ghost dev-weather" data-w="snow">❄️ Snow</button>
+    <span id="devWeatherNote" style="font-size:13px;opacity:.85">applies to the next sim you start</span>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+    <b>Opponent:</b>
+    <select id="devOpponent" style="padding:8px;border-radius:8px"></select>
+    <button class="btn-ghost" id="devNewOpp">Set opponent / new sim</button>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <b>Scenarios</b> <span style="font-size:13px;opacity:.85">(needs a drafted team + sim started or ready):</span>
+    <button class="btn-ghost" id="devScenarioFG">🎯 Tied late, FG range</button>
+    <button class="btn-ghost" id="devScenarioHalf">⏱ Before halftime, FG range</button>
+    <button class="btn-ghost" id="devScenarioRedzone">🔴 Red zone, 1st &amp; goal</button>
+    <button class="btn-ghost" id="devScenarioBacked">📌 Backed up, own 3</button>
+    <button class="btn-ghost" id="devSimEnd">⏩ Sim game to end</button>
+  </div>
+  <p id="devNote" style="margin:10px 0 0;font-size:13px;opacity:.9"></p>
+</section>
+
 
   <!-- MODE DROPDOWN -->
   <div class="modebar">
@@ -1196,7 +1229,9 @@ function simInitStats(team){
   return out;
 }
 var SEASON = null;
+var DEV_WEATHER = null;
 function simRollWeather(week){
+  if(DEV_WEATHER) return DEV_WEATHER;
   var late = week && week >= 12;
   var roll = Math.random();
   if(late ? roll < 0.22 : roll < 0.12) return { kind:"snow", label:"❄️ Snow", deepComp:-0.06, int:0.008, fg:-0.12, punt:-6, run:0.2 };
@@ -2984,6 +3019,90 @@ $("simVsBtn").addEventListener("click", function(){
   $("simPanel").scrollIntoView({ behavior:"smooth" });
 });
 window.addEventListener("resize", function(){ if(SIM) drawSim(SIM.play ? SIM.playT : 0); });
+
+
+/* ===== DEV ZONE controls (preview only) ===== */
+function devNote(msg){ var el=$("devNote"); if(el) el.textContent=msg; }
+function devAutoDraft(best){
+  if(!dataReady){ devNote("Rosters still loading — wait a second and retry."); return; }
+  if(mode!=="solo"){ mode="solo"; var ms=$("modeSelect"); if(ms) ms.value="solo"; }
+  resetGame();
+  var guard=0;
+  function step(){
+    if(filledCount()>=8){ devNote("Auto-draft complete — sim is ready below."); return; }
+    if(!state.currentTeam || state.rolling){
+      if(++guard>80){ devNote("Auto-draft stalled — try Reset then auto-draft again."); return; }
+      setTimeout(step,180); return;
+    }
+    guard=0;
+    var pick=null;
+    ROLES.forEach(function(r){
+      if(state.lineup[r.id]) return;
+      optionsFor(r.id).forEach(function(o){
+        var sc=scoreFor(r.id,{playerId:(o.id!=null?String(o.id):null),teamAbbr:state.currentTeam.abbr});
+        var val=(sc&&!sc.pending)?sc.effPPG:0;
+        if(best){ if(!pick||val>pick.val) pick={roleId:r.id,option:o,val:val}; }
+        else if(!pick||Math.random()<0.35) pick={roleId:r.id,option:o,val:val};
+      });
+    });
+    if(pick) pickPlayer(pick.roleId,pick.option);
+    setTimeout(step,220);
+  }
+  setTimeout(step,650);
+}
+var DEV_WEATHERS={
+  clear:{kind:"clear",label:"☀️ Clear",deepComp:0,int:0,fg:0,punt:0,run:0},
+  rain:{kind:"rain",label:"🌧️ Rain",deepComp:-0.03,int:0.005,fg:-0.05,punt:-2,run:0.1,fum:0.004},
+  wind:{kind:"wind",label:"💨 Wind",deepComp:-0.05,int:0.006,fg:-0.10,punt:-4,run:0.1},
+  snow:{kind:"snow",label:"❄️ Snow",deepComp:-0.06,int:0.008,fg:-0.12,punt:-6,run:0.2}
+};
+function devSetWeather(kind){
+  DEV_WEATHER = kind==="random" ? null : DEV_WEATHERS[kind];
+  devNote(kind==="random" ? "Weather: random roll each game." : "Weather forced: "+DEV_WEATHERS[kind].label+" — applies when a sim is prepared (auto-draft, new opponent, or season week).");
+  if(SIM && !SIM.started && SIM.kind==="solo"){ prepareSim("solo"); }
+}
+function devScenario(name){
+  if(filledCount()<8){ devNote("Draft a team first (auto-draft works)."); return; }
+  if(!SIM || SIM.kind!=="solo") prepareSim("solo");
+  simResetForStart(); SIM.started=true; SIM.paused=false;
+  if(name==="fg"){ SIM.q=4; SIM.clock=60; SIM.score=[17,17]; SIM.ballOn=72; SIM.down=1; SIM.toGo=10; SIM.poss=0; }
+  else if(name==="half"){ SIM.q=2; SIM.clock=45; SIM.score=[10,13]; SIM.ballOn=70; SIM.down=2; SIM.toGo=6; SIM.poss=0; }
+  else if(name==="redzone"){ SIM.q=3; SIM.clock=420; SIM.score=[14,14]; SIM.ballOn=92; SIM.down=1; SIM.toGo=8; SIM.poss=0; }
+  else if(name==="backed"){ SIM.q=1; SIM.clock=480; SIM.score=[0,0]; SIM.ballOn=3; SIM.down=1; SIM.toGo=10; SIM.poss=0; }
+  SIM.play=null; SIM.preview=null; SIM.over=false; SIM.recorded=false;
+  simLogAdd("🛠 Dev scenario loaded: "+name, true);
+  renderSimAll();
+  $("simPanel").scrollIntoView({behavior:"smooth"});
+  devNote("Scenario loaded — press Start Sim to watch it play out.");
+}
+function devInit(){
+  var sel=$("devOpponent");
+  if(sel && TEAMS.length && !sel.options.length){
+    TEAMS.forEach(function(t){ var o=document.createElement("option"); o.value=t.abbr; o.textContent=t.name; sel.appendChild(o); });
+  }
+}
+$("devAutoBest").addEventListener("click",function(){ devAutoDraft(true); });
+$("devAutoRandom").addEventListener("click",function(){ devAutoDraft(false); });
+$("devReset").addEventListener("click",function(){ resetGame(); devNote("Draft reset."); });
+document.querySelectorAll(".dev-weather").forEach(function(b){ b.addEventListener("click",function(){ devSetWeather(b.getAttribute("data-w")); }); });
+$("devNewOpp").addEventListener("click",function(){
+  if(filledCount()<8){ devNote("Draft a team first (auto-draft works)."); return; }
+  var abbr=$("devOpponent").value;
+  var opp=TEAMS.filter(function(t){return t.abbr===abbr;})[0];
+  SEASON=null; prepareSim("solo",opp);
+  $("simPanel").scrollIntoView({behavior:"smooth"});
+  devNote("Opponent set: "+(opp?opp.name:abbr)+" — weather: "+(SIM.weather?SIM.weather.label:""));
+});
+$("devScenarioFG").addEventListener("click",function(){ devScenario("fg"); });
+$("devScenarioHalf").addEventListener("click",function(){ devScenario("half"); });
+$("devScenarioRedzone").addEventListener("click",function(){ devScenario("redzone"); });
+$("devScenarioBacked").addEventListener("click",function(){ devScenario("backed"); });
+$("devSimEnd").addEventListener("click",function(){
+  if(filledCount()<8){ devNote("Draft a team first (auto-draft works)."); return; }
+  if(!SIM || SIM.kind!=="solo") prepareSim("solo");
+  simToEnd(); devNote("Simmed to the end: "+SIM.score[0]+"–"+SIM.score[1]+".");
+});
+setInterval(devInit,1000); devInit();
 
 renderLineup();
 loadData();

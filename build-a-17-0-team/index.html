@@ -230,7 +230,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.4.3</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 3.0.0</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -1432,7 +1432,7 @@ function simActor(role, label, num, color, side, x, y, path, opts){
   opts = opts || {};
   return { role:role, label:label, num:num, color:color, side:side, x:x, y:y,
     path:[[x, y]].concat(path || []), speed:opts.speed || 1, delay:opts.delay || 0,
-    big:!!opts.big, route:!!opts.route, star:!!opts.star, showLabel:!!opts.showLabel, keys:opts.keys || null };
+    big:!!opts.big, route:!!opts.route, routePath:opts.routePath || null, star:!!opts.star, showLabel:!!opts.showLabel, keys:opts.keys || null };
 }
 function simTextColor(hex){
   var c = String(hex || "#333333").replace("#", "");
@@ -1709,11 +1709,29 @@ function buildSimActors(play){
   var olX = [20.5, 23.2, 26.65, 30.1, 32.8, 35.6];
   var olLabels = ["LT", "LG", "C", "RG", "RT", "JUMBO"];
   var isPass = play.kind === "pass";
+  /* v3: the trench battle. OL vs DL is a shoving match whose direction
+     depends on the OL rating vs the defense rating: a strong line drives
+     defenders back, a weak line gets walked into the QB's lap. */
+  var trenchPush = simClamp((me.per.OL - 26) * 0.22 - (op.def - 13) * 0.35, -2.4, 2.4);
+  play.trenchPush = trenchPush;
   olX.forEach(function(x, i){
-    var path = isPass ? [[x - (x < 26.65 ? 0.7 : -0.7), ballOn - 1.2]]
-      : play.kind === "punt" || play.kind === "fg" ? [[x, ballOn + 0.5]]
-      : [[x + simRand(-0.6, 0.6), ballOn + simRand(1.6, 2.6)]];
-    actors.push(simActor("OL", olLabels[i], olNums[i] != null ? olNums[i] : olFallback[i], me.color, "off", x, ballOn, path, { big:true, speed:0.55 }));
+    var path, keys = null;
+    var lean = x < 26.65 ? -0.7 : 0.7;
+    if(isPass){
+      path = [[x + lean, ballOn - 1.2 + trenchPush]];
+      keys = [[0, x, ballOn], [0.34, x + lean * 0.6, ballOn - 1.5],
+        [0.52, x + lean, ballOn - 1.2 + trenchPush * 0.55],
+        [0.72, x + lean + simRand(-0.35, 0.35), ballOn - 1.2 + trenchPush * 0.85],
+        [1, x + lean, ballOn - 1.2 + trenchPush]];
+    } else if(play.kind === "punt" || play.kind === "fg"){
+      path = [[x, ballOn + 0.5]];
+    } else {
+      var drive = 1.8 + Math.max(0, trenchPush) + simRand(0, 0.9);
+      path = [[x + simRand(-0.6, 0.6), ballOn + drive]];
+      keys = [[0, x, ballOn], [0.42, x + simRand(-0.4, 0.4), ballOn + drive * 0.45],
+        [1, x + simRand(-0.6, 0.6), ballOn + drive]];
+    }
+    actors.push(simActor("OL", olLabels[i], olNums[i] != null ? olNums[i] : olFallback[i], me.color, "off", x, ballOn, path, { big:true, speed:0.55, keys:keys }));
   });
   /* Skill formation */
   var startX = { QB:26.65, RB:23.4, WR1:5, WR2:48.3, TE:38.2 };
@@ -1789,7 +1807,9 @@ function buildSimActors(play){
   else if(play.kind === "kneel") qbPath = [[26.65, ballOn - 1]];
   else if(play.kind === "punt" || play.kind === "fg") qbPath = [[26.65, ballOn + startDy.QB]];
   else qbPath = [[22, ballOn - 6]];
-  actors.push(simActor("QB", simLast(me.lineup.QB.name), num("QB"), me.color, "off", startX.QB, ballOn + startDy.QB, qbPath, { showLabel:true, speed:0.8 }));
+  actors.push(simActor("QB", simLast(me.lineup.QB.name), num("QB"), me.color, "off", startX.QB, ballOn + startDy.QB, qbPath,
+    { showLabel:true, speed:0.8, route:!!routesShown.QB,
+      routePath: routesShown.QB ? [[startX.QB, ballOn + startDy.QB], [26.65, ballOn + 1.5]] : null }));
   ["RB", "WR1", "WR2", "TE"].forEach(function(role){
     var keys = null;
     if(isPass && role === play.targetRole && play.catchPt && play.outcome !== "sack"){
@@ -1800,9 +1820,28 @@ function buildSimActors(play){
       keys = [[0, startX[role], ballOn + startDy[role]], [0.45, mid1[0], mid1[1]], [0.62, mid2[0], mid2[1]],
         [0.82, play.catchPt[0], play.catchPt[1]], [1, finish[0], finish[1]]];
     }
+    /* Route line shows the PLAY DESIGN only — never the outcome. A breakaway
+       run arrow stops at the hole; a completion arrow stops at the catch
+       point, so YAC and long gains are not spoiled pre-snap. */
+    var routePath = null;
+    if(routesShown[role]){
+      if(play.kind === "run" && role === play.carrierRole){
+        var gapX2 = play.template.gap;
+        routePath = role === "WR1"
+          ? [[startX[role], ballOn + startDy[role]], [16, ballOn - 3.5], [34, ballOn - 3], [gapX2, ballOn + 1.5]]
+          : [[startX[role], ballOn + startDy[role]], [gapX2, ballOn - 1], [gapX2, ballOn + 2]];
+      } else if(isPass){
+        routePath = (paths[role] || []).slice();
+        if(role === play.targetRole && play.catchPt){
+          routePath = routePath.filter(function(pt){ return pt[1] <= play.catchPt[1] + 0.01; });
+          if(!routePath.length || routePath[routePath.length - 1][1] < play.catchPt[1] - 0.01)
+            routePath.push(play.catchPt.slice());
+        }
+      } else routePath = (paths[role] || []).slice();
+    }
     actors.push(simActor(role, simLast(me.lineup[role].name), num(role), me.color, "off",
       startX[role], ballOn + startDy[role], paths[role],
-      { showLabel:true, route:!!routesShown[role], speed:0.96 + Math.random() * 0.08, keys:keys }));
+      { showLabel:true, route:!!routesShown[role], routePath:routePath, speed:0.96 + Math.random() * 0.08, keys:keys }));
   });
   if(play.kind === "fg"){
     actors.push(simActor("K", "K", 9, me.color, "off", 23.5, ballOn - 9.5, [[25.4, ballOn - 7.4]], { showLabel:true, speed:0.7 }));
@@ -1841,11 +1880,26 @@ function buildSimActors(play){
     } else if(isPass){
       if(sp.g === "DL"){
         var laneX = sx + (sx < 26.65 ? 1.8 : -1.8);
-        keys = [[0, sx, sy], [0.45, laneX, ballOn - 2.5], [0.62, laneX, ballOn - 4.8],
-          [0.82, play.outcome === "sack" ? play.endPt[0] + (sx < 26.65 ? -1.4 : 1.4) : laneX, play.outcome === "sack" ? play.endPt[1] : ballOn - 5.5],
-          [1, play.outcome === "sack" ? play.endPt[0] : laneX + (play.endPt[0] > 26.65 ? 2 : -2), play.outcome === "sack" ? play.endPt[1] : ballOn - 2]];
+        var push = play.trenchPush || 0;
+        if(play.outcome === "sack"){
+          /* v3: the sack is earned visually — one or two rushers shed their
+             blocker and break through the pocket to the QB. */
+          var breaksThrough = isDP ? play.sackByDP : (i === 1 || i === 2 || Math.random() < 0.35);
+          if(breaksThrough){
+            keys = [[0, sx, sy], [0.45, laneX, ballOn - 1.6], [0.60, laneX + (sx < 26.65 ? 1.2 : -1.2), ballOn - 4.2],
+              [0.80, play.endPt[0] + (sx < 26.65 ? -1.5 : 1.5), play.endPt[1] + 0.6],
+              [1, play.endPt[0] + (sx < 26.65 ? -1.3 : 1.3), play.endPt[1] + 0.4]];
+          } else {
+            keys = [[0, sx, sy], [0.45, laneX, ballOn - 1.4 + push * 0.5], [0.7, laneX, ballOn - 2.2 + push * 0.7],
+              [1, laneX + (play.endPt[0] > 26.65 ? 1.6 : -1.6), ballOn - 3 + push * 0.6]];
+          }
+        } else {
+          /* Held at the pocket edge, hand-fighting: depth follows the trench push */
+          keys = [[0, sx, sy], [0.45, laneX, ballOn - 1.3 + push * 0.55], [0.62, laneX + simRand(-0.4, 0.4), ballOn - 1.7 + push * 0.8],
+            [0.82, laneX + simRand(-0.4, 0.4), ballOn - 2.1 + push], [1, laneX, ballOn - 1.6 + push]];
+        }
         if(isDP && play.outcome === "sack" && play.sackByDP)
-          keys = [[0, sx, sy], [0.5, sx, ballOn - 2], [0.78, play.endPt[0] + 1.2, play.endPt[1] + 0.5], [1, play.endPt[0] + 1.2, play.endPt[1] + 0.5]];
+          keys = [[0, sx, sy], [0.45, sx, ballOn - 1.5], [0.62, sx + (26.65 - sx) * 0.45, ballOn - 4.4], [0.80, play.endPt[0] + 1.4, play.endPt[1] + 0.6], [1, play.endPt[0] + 1.3, play.endPt[1] + 0.4]];
       } else {
         var role = coverRole[i];
         var coverPt = function(t){
@@ -2579,15 +2633,31 @@ function drawSim(t){
   var camY = SIM.camY;
   var X = function(x){ return x / 53.3 * W; };
   var Y = function(y){ return H - (y - camY) / WIN * H; };
-  /* Turf + mowing stripes */
-  ctx.fillStyle = "#0e5a36"; ctx.fillRect(0, 0, W, H);
+  /* Turf: gradient + mowing stripes + deterministic grass speckle */
+  var turfGrad = ctx.createLinearGradient(0, 0, 0, H);
+  turfGrad.addColorStop(0, "#127a46"); turfGrad.addColorStop(0.5, "#0e6339"); turfGrad.addColorStop(1, "#0a4d2c");
+  ctx.fillStyle = turfGrad; ctx.fillRect(0, 0, W, H);
   for(var y = Math.floor(camY / 5) * 5; y < camY + WIN + 5; y += 5){
-    if(Math.abs(Math.round(y / 5)) % 2 === 0){ ctx.fillStyle = "rgba(255,255,255,0.045)"; ctx.fillRect(0, Y(y + 5), W, Y(y) - Y(y + 5)); }
+    if(Math.abs(Math.round(y / 5)) % 2 === 0){ ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fillRect(0, Y(y + 5), W, Y(y) - Y(y + 5)); }
   }
+  ctx.fillStyle = "rgba(255,255,255,0.05)";
+  for(var sp2 = 0; sp2 < 260; sp2++){
+    var seedX = (sp2 * 137.5) % 53.3, seedY = Math.floor(camY) + ((sp2 * 61.7) % WIN);
+    ctx.fillRect(X(seedX), Y(seedY), 2, 1.2);
+  }
+  /* Sidelines */
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillRect(0, 0, 4, H); ctx.fillRect(W - 4, 0, 4, H);
   /* End zones */
   var offTeam = SIM.teams[play ? play.poss : SIM.poss], defTeam = SIM.teams[1 - (play ? play.poss : SIM.poss)];
   ctx.fillStyle = offTeam.color; ctx.fillRect(0, Y(110), W, Y(100) - Y(110));
   ctx.fillStyle = defTeam.color; ctx.fillRect(0, Y(0), W, Y(-10) - Y(0));
+  ctx.save(); ctx.globalAlpha = 0.14; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 7;
+  for(var dz = -H; dz < W + H; dz += 34){
+    ctx.beginPath(); ctx.moveTo(dz, Y(110)); ctx.lineTo(dz + (Y(100) - Y(110)), Y(100)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(dz, Y(0)); ctx.lineTo(dz + (Y(-10) - Y(0)), Y(-10)); ctx.stroke();
+  }
+  ctx.restore();
   ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.font = "700 " + Math.max(15, W * 0.045) + "px Oswald, sans-serif";
   if(Y(105) > -20 && Y(105) < H + 20) ctx.fillText(offTeam.short, W / 2, Y(105));
@@ -2623,14 +2693,15 @@ function drawSim(t){
   var routeAlpha = t < 0.28 ? 0.95 : simClamp(0.95 - (t - 0.28) * 1.7, 0, 0.95);
   if(routeAlpha > 0.02){
     play.actors.forEach(function(actor){
-      if(!actor.route || actor.path.length < 2) return;
+      var rPath = actor.routePath || actor.path;
+      if(!actor.route || !rPath || rPath.length < 2) return;
       ctx.save();
       ctx.globalAlpha = routeAlpha;
       ctx.strokeStyle = "#ffdf6b"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]);
       ctx.beginPath();
-      actor.path.forEach(function(pt, i){ if(i === 0) ctx.moveTo(X(pt[0]), Y(pt[1])); else ctx.lineTo(X(pt[0]), Y(pt[1])); });
+      rPath.forEach(function(pt, i){ if(i === 0) ctx.moveTo(X(pt[0]), Y(pt[1])); else ctx.lineTo(X(pt[0]), Y(pt[1])); });
       ctx.stroke(); ctx.setLineDash([]);
-      var end = actor.path[actor.path.length - 1], prev = actor.path[actor.path.length - 2];
+      var end = rPath[rPath.length - 1], prev = rPath[rPath.length - 2];
       var ang = Math.atan2(Y(end[1]) - Y(prev[1]), X(end[0]) - X(prev[0]));
       ctx.fillStyle = "#ffdf6b";
       ctx.beginPath();
@@ -2640,6 +2711,26 @@ function drawSim(t){
       ctx.closePath(); ctx.fill();
       ctx.restore();
     });
+  }
+  /* v3: pocket arc + trench dust where the lines collide */
+  if(play.kind === "pass" && t > 0.3){
+    ctx.save();
+    ctx.strokeStyle = "rgba(125,211,252,0.35)"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.ellipse(X(26.65), Y(play.ballOn - 4.6), X(9.5) - X(0), Math.abs(Y(play.ballOn - 9.5) - Y(play.ballOn - 4.6)), 0, Math.PI * 0.08, Math.PI * 0.92);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
+  if(t > 0.34 && t < 0.95 && (play.kind === "pass" || play.kind === "run")){
+    ctx.save();
+    for(var du = 0; du < 26; du++){
+      var dustX = 19 + ((du * 37.3) % 15.5);
+      var dustY = play.ballOn - 0.6 + ((du * 23.7) % 2.6) + (play.trenchPush || 0) * 0.7;
+      var dustR = 3 + ((du * 13) % 7) * (0.5 + t);
+      ctx.fillStyle = "rgba(214,199,165," + (0.10 + 0.10 * Math.sin(t * 9 + du)) + ")";
+      ctx.beginPath(); ctx.arc(X(dustX) + Math.sin(Date.now() / 180 + du) * 3, Y(dustY), dustR, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
   /* Player circles with jersey numbers */
   var ordered = play.actors.slice().sort(function(a, b){
@@ -2653,12 +2744,44 @@ function drawSim(t){
     positions[actor.side + ":" + actor.role] = pos;
     var px = X(pos[0]), py = Y(pos[1]);
     var r = simClamp(W * (actor.big ? 0.034 : 0.030), 11, 18);
-    ctx.fillStyle = "rgba(0,0,0,0.3)";
-    ctx.beginPath(); ctx.ellipse(px, py + r * 0.82, r * 0.9, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+    /* velocity lean + running bob + trench shake for engaged linemen */
+    var prevPos = simActorPos(actor, Math.max(0, t - 0.035));
+    var velX = pos[0] - prevPos[0], velY = pos[1] - prevPos[1];
+    var speedNow = Math.hypot(velX, velY);
+    var bob = speedNow > 0.12 ? Math.sin(Date.now() / 65 + px) * 1.6 : 0;
+    var shake = (actor.big && t > 0.34 && t < 0.95) ? Math.sin(Date.now() / 42 + px * 2) * 1.5 : 0;
+    py += bob; px += shake;
+    var isCarrier = (play.kind === "run" && actor.side === "off" && actor.role === play.carrierRole && t > 0.42) ||
+      (play.outcome === "complete" && actor.side === "off" && actor.role === play.targetRole && t > 0.82);
+    if(isCarrier){
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,199,44,0.85)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px, py, r + 4 + Math.sin(Date.now() / 130) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.beginPath(); ctx.ellipse(px + 2, py + r * 0.88, r * 0.95, r * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+    /* shoulder pads */
+    ctx.save(); ctx.translate(px, py); ctx.rotate(simClamp(velX * 0.06, -0.35, 0.35));
+    ctx.fillStyle = actor.color;
+    ctx.beginPath(); ctx.ellipse(0, r * 0.18, r * 1.08, r * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    /* jersey body with radial shading */
+    var jGrad = ctx.createRadialGradient(px - r * 0.35, py - r * 0.4, r * 0.2, px, py, r * 1.15);
+    jGrad.addColorStop(0, "#ffffff"); jGrad.addColorStop(0.28, actor.color); jGrad.addColorStop(1, actor.color);
     ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
-    ctx.fillStyle = actor.color; ctx.fill();
+    ctx.fillStyle = jGrad; ctx.globalAlpha = 0.96; ctx.fill(); ctx.globalAlpha = 1;
+    /* helmet stripe */
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillRect(px - r * 0.16, py - r, r * 0.32, r * 0.62);
+    ctx.fillStyle = "rgba(0,0,0,0.18)";
+    ctx.fillRect(px - r, py + r * 0.55, r * 2, r * 0.5);
+    ctx.restore();
     ctx.lineWidth = actor.star ? 3.6 : 2.2;
-    ctx.strokeStyle = actor.star ? "#ffc72c" : "#ffffff"; ctx.stroke();
+    ctx.strokeStyle = actor.star ? "#ffc72c" : "#ffffff";
+    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = simTextColor(actor.color);
     ctx.font = "800 " + Math.round(r * 0.98) + "px Barlow, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -2714,6 +2837,19 @@ function drawSim(t){
     var holder = simFindActor(play, "QB", "off");
     ballPos = holder ? simActorPos(holder, t) : b.endPt;
   }
+  if(ballPos && b.mode === "pass" && t > 0.62 && t < 0.84){
+    ctx.save();
+    for(var tr = 1; tr <= 5; tr++){
+      var tf = Math.max(0, (t - tr * 0.022 - 0.62) / 0.2);
+      var qbT = simFindActor(play, "QB", "off");
+      var qbTp = qbT ? simActorPos(qbT, 0.62) : [26.65, play.ballOn - 6];
+      var tx = X(qbTp[0] + (b.catchPt[0] - qbTp[0]) * tf) + 7;
+      var ty = Y(qbTp[1] + (b.catchPt[1] - qbTp[1]) * tf) - 4;
+      ctx.fillStyle = "rgba(255,255,255," + (0.34 - tr * 0.055) + ")";
+      ctx.beginPath(); ctx.arc(tx, ty, 4.5 - tr * 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
   if(ballPos){
     var bx = X(ballPos[0]) + 7, by = Y(ballPos[1]) - 4;
     ctx.fillStyle = "rgba(0,0,0,0.3)";
@@ -2723,6 +2859,42 @@ function drawSim(t){
     ctx.beginPath(); ctx.ellipse(0, 0, 7.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(-2.4, 0); ctx.lineTo(2.4, 0); ctx.stroke();
+    ctx.restore();
+  }
+  /* v3: impact moments — catch flash, tackle ring, sack stamp */
+  if(play.catchPt && t > 0.80 && t < 0.97 && (play.outcome === "complete" || play.outcome === "int")){
+    var catchAge = (t - 0.82) / 0.15;
+    ctx.save();
+    ctx.strokeStyle = play.outcome === "int" ? "rgba(239,68,68,0.9)" : "rgba(255,199,44,0.9)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(X(play.catchPt[0]), Y(play.catchPt[1]), 8 + catchAge * 26, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  if(play.outcome === "sack" && t > 0.78){
+    var sackAge = simClamp((t - 0.80) / 0.2, 0, 1);
+    ctx.save();
+    ctx.strokeStyle = "rgba(239,68,68,0.85)"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(X(play.endPt[0]), Y(play.endPt[1]), 10 + sackAge * 30, 0, Math.PI * 2); ctx.stroke();
+    for(var st3 = 0; st3 < 8; st3++){
+      var ang3 = st3 / 8 * Math.PI * 2 + sackAge;
+      ctx.beginPath();
+      ctx.moveTo(X(play.endPt[0]) + Math.cos(ang3) * 14, Y(play.endPt[1]) + Math.sin(ang3) * 14);
+      ctx.lineTo(X(play.endPt[0]) + Math.cos(ang3) * (24 + sackAge * 16), Y(play.endPt[1]) + Math.sin(ang3) * (24 + sackAge * 16));
+      ctx.stroke();
+    }
+    ctx.translate(W / 2, H * 0.24); ctx.rotate(-0.06);
+    var stampScale = 1.5 - sackAge * 0.5;
+    ctx.scale(stampScale, stampScale);
+    ctx.font = "900 40px Barlow, sans-serif"; ctx.textAlign = "center";
+    ctx.lineWidth = 7; ctx.strokeStyle = "rgba(10,20,16,0.9)";
+    ctx.strokeText("SACK!", 0, 0);
+    ctx.fillStyle = "#ef4444"; ctx.fillText("SACK!", 0, 0);
+    ctx.restore();
+  }
+  if((play.outcome === "run" || play.outcome === "complete") && t > 0.93){
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(X(play.endPt[0]), Y(play.endPt[1]), 12 + (t - 0.93) * 160, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   /* Weather overlay */
