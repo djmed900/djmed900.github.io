@@ -21,7 +21,7 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <span class="current" aria-current="page">Calculations</span>
 <a href="../patch-notes/">Patch Notes</a>
 </nav><div class="wrap">
-<div class="version">Version 2.1.0</div>
+<div class="version">Version 2.2.0</div>
 <h1>How the <span>Calculations</span> Work</h1>
 <p>Every percentage and formula in Build a 17-0 Team, out in the open. The sim is a probability model driven by live Sleeper projections — outcomes are rolled from these numbers, then animated. The animation never decides the result.</p>
 
@@ -106,6 +106,8 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <ul>
 <li>YAC is a bell curve averaging about <b>2.6 yards</b> for an average receiver, more for stars, scaled down up to 18% against an elite defense.</li>
 <li><b>Explosive YAC:</b> 7% base chance (3.5–10% by defense) to add 10–26 extra yards.</li>
+<li><b>Breakaway tail:</b> 15% of explosive-YAC plays (about <b>1% of completions</b>) instead add <b>35–80 yards</b> — he's gone. Total gain is still capped at the goal line, so an 80+ yard score needs the field position for it.</li>
+<li><b>Deep shot:</b> on deep-route plays from your own side of the field, a <b>2.5%</b> chance the QB lets it fly 35–55 yards in the air. Completion chance falls hard beyond 30 yards of depth (−1.2% per extra yard), so a 45-yard bomb connects only about <b>15–20%</b> of the time — but when it does, it's huge.</li>
 <li>Total gain = target depth + YAC, capped at the goal line.</li>
 </ul>
 <h3>Fumbles</h3>
@@ -118,6 +120,7 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <ul>
 <li>Carrier skill = (carrier rating − 13 for RB / 12 for others) × 0.14.</li>
 <li><b>Explosive run:</b> 6% base chance (3–9% by defense) to add 12–34 yards.</li>
+<li><b>Breakaway tail:</b> 15% of explosive runs (about <b>0.9% of all runs</b>) instead add <b>35–75 yards</b>.</li>
 <li>Gain clamped between −4 and the goal line.</li>
 </ul>
 </div>
@@ -172,6 +175,6 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <li>Record, points for/against, and your players' season totals accumulate across all 17 games.</li>
 </ul>
 </div>
-<p class="note">All numbers above are the live formulas as of Version 2.1.0. When they change, this page and the <a href="../patch-notes/">patch notes</a> change with them.</p>
+<p class="note">All numbers above are the live formulas as of Version 2.2.0. When they change, this page and the <a href="../patch-notes/">patch notes</a> change with them.</p>
 
 <p class="note" style="margin-top:36px"><a href="../">← Back to Build a 17-0 Team</a></p></div></body></html>

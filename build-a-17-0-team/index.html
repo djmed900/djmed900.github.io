@@ -230,7 +230,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.1.0</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.2.0</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -1476,6 +1476,9 @@ function createSimPlay(){
     for(var i = 0; i < roles.length; i++){ roll -= weights[i]; if(roll <= 0){ target = roles[i]; break; } }
     play.targetRole = target;
     var depth = Math.round(simRand(tpl.depth[0], tpl.depth[1]) + adv * 0.8);
+    /* Rare deep shot: a true bomb, 35-55 yards in the air */
+    play.deepShot = tpl.depth[1] >= 20 && ballOn <= 65 && Math.random() < 0.025;
+    if(play.deepShot){ depth = Math.round(simRand(35, 55)); play.name += " • DEEP SHOT"; }
     depth = Math.min(depth, Math.max(2, 100 - ballOn + 7));
     play.depth = depth;
     var defEdge = op.def - 13;
@@ -1494,15 +1497,20 @@ function createSimPlay(){
       play.clockUse = Math.round(simRand(12, 22));
     } else {
       var weatherComp = (SIM.weather && depth >= 12) ? SIM.weather.deepComp : 0;
-      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025 + weatherComp, 0.32, 0.84);
+      var bombPenalty = depth > 30 ? (depth - 30) * 0.012 : 0;
+      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 - bombPenalty + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025 + weatherComp, 0.12, 0.84);
       if(Math.random() < compP){
         var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22) * simClamp(1 - defEdge * 0.025, 0.82, 1.12)));
-        if(Math.random() < simClamp(0.07 - defEdge * 0.004, 0.035, 0.10)) yac += Math.round(simRand(10, 26));
+        if(Math.random() < simClamp(0.07 - defEdge * 0.004, 0.035, 0.10)){
+          /* Explosive YAC, with a rare breakaway tail: he is GONE */
+          if(Math.random() < 0.15){ yac += Math.round(simRand(35, 80)); play.breakaway = true; }
+          else yac += Math.round(simRand(10, 26));
+        }
         play.outcome = "complete";
         play.gain = Math.min(depth + yac, 100 - ballOn);
         play.carrierRole = target;
         var td = play.gain >= 100 - ballOn;
-        play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
+        play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (play.breakaway ? " — HE'S GONE! Breakaway!" : play.deepShot && play.gain >= 35 ? " — the bomb connects!" : "") + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
         if(td){ play.scorerRole = target; play.scorerName = me.lineup[target].name; }
         if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.003, 0.022)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
         play.clockUse = Math.round(simRand(25, 43));
@@ -1521,12 +1529,15 @@ function createSimPlay(){
     var skill = (me.per[rtpl.carrier] - (rtpl.carrier === "RB" ? 13 : 12)) * 0.14;
     var runDefEdge = op.def - 13;
     var gain = Math.round(simGauss() * 3.4 + 4.55 + adv + skill + (me.per.OL - 26) * 0.09 - runDefEdge * 0.10 + (SIM.weather ? SIM.weather.run : 0));
-    if(Math.random() < simClamp(0.06 - runDefEdge * 0.004, 0.03, 0.09)) gain += Math.round(simRand(12, 34));
+    if(Math.random() < simClamp(0.06 - runDefEdge * 0.004, 0.03, 0.09)){
+      if(Math.random() < 0.15){ gain += Math.round(simRand(35, 75)); play.breakaway = true; }
+      else gain += Math.round(simRand(12, 34));
+    }
     play.gain = simClamp(gain, -4, 100 - ballOn);
     play.outcome = "run";
     var cName = simLast(me.lineup[rtpl.carrier].name);
     var rtd = play.gain >= 100 - ballOn;
-    play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
+    play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (play.breakaway ? " — HE'S GONE! Breakaway!" : "") + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
     if(rtd){ play.scorerRole = rtpl.carrier; play.scorerName = me.lineup[rtpl.carrier].name; }
     if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.004, 0.024)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
     play.clockUse = Math.round(simRand(30, 47));
