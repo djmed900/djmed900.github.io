@@ -2250,7 +2250,8 @@ function startSim(){
     return;
   }
   if(SIM.over || !SIM.started){
-    simResetForStart();
+    if(!SIM.devScenario) simResetForStart();
+    SIM.devScenario=false;
     SIM.started = true;
     var under = SIM.probA >= 0.5 ? 1 : 0;
     simLogAdd("Kickoff! " + SIM.teams[0].name + " receive. Projected " + SIM.teams[0].short + " " + SIM.proj[0] + "–" + SIM.proj[1] + " " + SIM.teams[1].short + ".", true);
@@ -3064,7 +3065,7 @@ function devSetWeather(kind){
 function devScenario(name){
   if(filledCount()<8){ devNote("Draft a team first (auto-draft works)."); return; }
   if(!SIM || SIM.kind!=="solo") prepareSim("solo");
-  simResetForStart(); SIM.started=false; SIM.running=false; SIM.paused=false;
+  simResetForStart(); SIM.started=false; SIM.running=false; SIM.paused=false; SIM.devScenario=true;
   if(name==="fg"){ SIM.q=4; SIM.clock=60; SIM.score=[17,17]; SIM.ballOn=72; SIM.down=1; SIM.toGo=10; SIM.poss=0; }
   else if(name==="half"){ SIM.q=2; SIM.clock=45; SIM.score=[10,13]; SIM.ballOn=70; SIM.down=2; SIM.toGo=6; SIM.poss=0; }
   else if(name==="redzone"){ SIM.q=3; SIM.clock=420; SIM.score=[14,14]; SIM.ballOn=92; SIM.down=1; SIM.toGo=8; SIM.poss=0; }
