@@ -1433,7 +1433,7 @@ function simActor(role, label, num, color, side, x, y, path, opts){
   opts = opts || {};
   return { role:role, label:label, num:num, color:color, side:side, x:x, y:y,
     path:[[x, y]].concat(path || []), speed:opts.speed || 1, delay:opts.delay || 0,
-    big:!!opts.big, route:!!opts.route, star:!!opts.star, showLabel:!!opts.showLabel, keys:opts.keys || null };
+    big:!!opts.big, route:!!opts.route, routePath:opts.routePath || null, star:!!opts.star, showLabel:!!opts.showLabel, keys:opts.keys || null };
 }
 function simTextColor(hex){
   var c = String(hex || "#333333").replace("#", "");
@@ -1808,7 +1808,9 @@ function buildSimActors(play){
   else if(play.kind === "kneel") qbPath = [[26.65, ballOn - 1]];
   else if(play.kind === "punt" || play.kind === "fg") qbPath = [[26.65, ballOn + startDy.QB]];
   else qbPath = [[22, ballOn - 6]];
-  actors.push(simActor("QB", simLast(me.lineup.QB.name), num("QB"), me.color, "off", startX.QB, ballOn + startDy.QB, qbPath, { showLabel:true, speed:0.8 }));
+  actors.push(simActor("QB", simLast(me.lineup.QB.name), num("QB"), me.color, "off", startX.QB, ballOn + startDy.QB, qbPath,
+    { showLabel:true, speed:0.8, route:!!routesShown.QB,
+      routePath: routesShown.QB ? [[startX.QB, ballOn + startDy.QB], [26.65, ballOn + 1.5]] : null }));
   ["RB", "WR1", "WR2", "TE"].forEach(function(role){
     var keys = null;
     if(isPass && role === play.targetRole && play.catchPt && play.outcome !== "sack"){
@@ -1819,9 +1821,28 @@ function buildSimActors(play){
       keys = [[0, startX[role], ballOn + startDy[role]], [0.45, mid1[0], mid1[1]], [0.62, mid2[0], mid2[1]],
         [0.82, play.catchPt[0], play.catchPt[1]], [1, finish[0], finish[1]]];
     }
+    /* Route line shows the PLAY DESIGN only — never the outcome. A breakaway
+       run arrow stops at the hole; a completion arrow stops at the catch
+       point, so YAC and long gains are not spoiled pre-snap. */
+    var routePath = null;
+    if(routesShown[role]){
+      if(play.kind === "run" && role === play.carrierRole){
+        var gapX2 = play.template.gap;
+        routePath = role === "WR1"
+          ? [[startX[role], ballOn + startDy[role]], [16, ballOn - 3.5], [34, ballOn - 3], [gapX2, ballOn + 1.5]]
+          : [[startX[role], ballOn + startDy[role]], [gapX2, ballOn - 1], [gapX2, ballOn + 2]];
+      } else if(isPass){
+        routePath = (paths[role] || []).slice();
+        if(role === play.targetRole && play.catchPt){
+          routePath = routePath.filter(function(pt){ return pt[1] <= play.catchPt[1] + 0.01; });
+          if(!routePath.length || routePath[routePath.length - 1][1] < play.catchPt[1] - 0.01)
+            routePath.push(play.catchPt.slice());
+        }
+      } else routePath = (paths[role] || []).slice();
+    }
     actors.push(simActor(role, simLast(me.lineup[role].name), num(role), me.color, "off",
       startX[role], ballOn + startDy[role], paths[role],
-      { showLabel:true, route:!!routesShown[role], speed:0.96 + Math.random() * 0.08, keys:keys }));
+      { showLabel:true, route:!!routesShown[role], routePath:routePath, speed:0.96 + Math.random() * 0.08, keys:keys }));
   });
   if(play.kind === "fg"){
     actors.push(simActor("K", "K", 9, me.color, "off", 23.5, ballOn - 9.5, [[25.4, ballOn - 7.4]], { showLabel:true, speed:0.7 }));
@@ -2673,14 +2694,15 @@ function drawSim(t){
   var routeAlpha = t < 0.28 ? 0.95 : simClamp(0.95 - (t - 0.28) * 1.7, 0, 0.95);
   if(routeAlpha > 0.02){
     play.actors.forEach(function(actor){
-      if(!actor.route || actor.path.length < 2) return;
+      var rPath = actor.routePath || actor.path;
+      if(!actor.route || !rPath || rPath.length < 2) return;
       ctx.save();
       ctx.globalAlpha = routeAlpha;
       ctx.strokeStyle = "#ffdf6b"; ctx.lineWidth = 2.4; ctx.setLineDash([6, 5]);
       ctx.beginPath();
-      actor.path.forEach(function(pt, i){ if(i === 0) ctx.moveTo(X(pt[0]), Y(pt[1])); else ctx.lineTo(X(pt[0]), Y(pt[1])); });
+      rPath.forEach(function(pt, i){ if(i === 0) ctx.moveTo(X(pt[0]), Y(pt[1])); else ctx.lineTo(X(pt[0]), Y(pt[1])); });
       ctx.stroke(); ctx.setLineDash([]);
-      var end = actor.path[actor.path.length - 1], prev = actor.path[actor.path.length - 2];
+      var end = rPath[rPath.length - 1], prev = rPath[rPath.length - 2];
       var ang = Math.atan2(Y(end[1]) - Y(prev[1]), X(end[0]) - X(prev[0]));
       ctx.fillStyle = "#ffdf6b";
       ctx.beginPath();
