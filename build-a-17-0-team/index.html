@@ -230,7 +230,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.2.0</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.3.0</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -404,6 +404,7 @@
           <button class="btn-dark" id="seasonStartBtn">🏆 Start 17-Game Season</button>
           <button class="btn-outline hidden" id="seasonNextBtn">➡ Next Week</button>
           <button class="btn-outline hidden" id="seasonRestBtn">⏩ Sim Rest of Season</button>
+          <button class="btn-dark hidden" id="playoffStartBtn">🏆 Start Playoffs</button>
         </div>
         <div id="seasonPanel" class="hidden" style="margin-top:10px"></div>
         <h3 style="font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px;font-size:15px">Win Probability</h3>
@@ -2020,6 +2021,123 @@ function simToEnd(){
 }
 
 /* ---- 17-game season mode ---- */
+
+function seasonTeamStrength(team){
+  var r = simRatings(buildOpponentLineup(team));
+  var total = r.total;
+  if(r.chemistry.bonus > 1.5) total -= (r.chemistry.bonus - 1.5);
+  return total;
+}
+function seasonInitLeague(){
+  var league = {};
+  TEAMS.forEach(function(t){
+    league[t.abbr] = { team:t, w:0, l:0, pf:0, pa:0, strength:seasonTeamStrength(t), sosSum:0, games:0 };
+  });
+  return league;
+}
+function seasonSimLeagueWeek(playedOppAbbr, yourScore, oppScore){
+  if(!SEASON.league) return;
+  var oppEntry = SEASON.league[playedOppAbbr];
+  if(oppEntry){
+    oppEntry.games++; oppEntry.pf += oppScore; oppEntry.pa += yourScore;
+    oppEntry.sosSum += SEASON.yourStrength;
+    if(oppScore > yourScore) oppEntry.w++; else oppEntry.l++;
+  }
+  var pool = TEAMS.filter(function(t){ return t.abbr !== playedOppAbbr; });
+  for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+  for(var k = 0; k + 1 < pool.length; k += 2){
+    var A = SEASON.league[pool[k].abbr], B = SEASON.league[pool[k + 1].abbr];
+    var margin = (A.strength - B.strength) * 0.55 + simGauss() * 8;
+    var totalPts = Math.max(17, Math.round(42 + simGauss() * 7));
+    var aPts = Math.max(3, Math.round((totalPts + margin) / 2));
+    var bPts = Math.max(3, totalPts - aPts);
+    if(aPts === bPts) aPts += 3;
+    A.games++; B.games++; A.pf += aPts; A.pa += bPts; B.pf += bPts; B.pa += aPts;
+    A.sosSum += B.strength; B.sosSum += A.strength;
+    if(aPts > bPts){ A.w++; B.l++; } else { B.w++; A.l++; }
+  }
+}
+function seasonPowerRankings(){
+  if(!SEASON || !SEASON.league) return [];
+  var wins = SEASON.results.filter(function(r){ return r.win; }).length;
+  var losses = SEASON.results.length - wins;
+  var pf = SEASON.results.reduce(function(s, r){ return s + r.us; }, 0);
+  var pa = SEASON.results.reduce(function(s, r){ return s + r.them; }, 0);
+  var sos = SEASON.results.length
+    ? SEASON.results.reduce(function(s, r){ return s + (SEASON.league[r.abbr] ? SEASON.league[r.abbr].strength : 0); }, 0) / SEASON.results.length
+    : 0;
+  var entries = Object.keys(SEASON.league).map(function(abbr){
+    var e = SEASON.league[abbr];
+    var gp = Math.max(1, e.games);
+    return { name:e.team.name, abbr:abbr, w:e.w, l:e.l, pf:e.pf, pa:e.pa, diff:e.pf - e.pa,
+      sos:e.games ? e.sosSum / e.games : 0, strength:e.strength, you:false,
+      power:(e.w / gp) * 100 + ((e.pf - e.pa) / gp) * 0.3 + e.strength * 0.2 };
+  });
+  var yourGp = Math.max(1, SEASON.results.length);
+  entries.push({ name:"Your Team", abbr:"YOU", w:wins, l:losses, pf:pf, pa:pa, diff:pf - pa,
+    sos:sos, strength:SEASON.yourStrength, you:true,
+    power:(wins / yourGp) * 100 + ((pf - pa) / yourGp) * 0.3 + SEASON.yourStrength * 0.2 });
+  entries.sort(function(a, b){ return b.power - a.power; });
+  entries.forEach(function(e, i){ e.rank = i + 1; });
+  return entries;
+}
+function startPlayoffs(){
+  if(!SEASON || !SEASON.complete || SEASON.playoffs) return;
+  var wins = SEASON.results.filter(function(r){ return r.win; }).length;
+  if(wins < 9){ toast("Playoffs need a winning record (9+ wins)."); return; }
+  var strongest = TEAMS.slice().sort(function(a, b){
+    return SEASON.league[b.abbr].strength - SEASON.league[a.abbr].strength;
+  }).slice(0, 4).reverse();
+  var names = ["Wild Card", "Divisional Round", "Conference Championship", "Super Bowl"];
+  SEASON.playoffs = { rounds:names.map(function(n, i){ return { name:n, opp:strongest[i] }; }),
+    idx:0, results:[], champion:false, eliminated:false };
+  SEASON.playoffActive = true;
+  preparePlayoffGame();
+  toast("Playoffs! Win or go home — first up: " + strongest[0].name + ".");
+}
+function preparePlayoffGame(){
+  var round = SEASON.playoffs.rounds[SEASON.playoffs.idx];
+  prepareSim("solo", round.opp);
+  simBanner("🏆 " + round.name + " — " + SIM.weather.label,
+    "Your Team vs " + round.opp.name + " (current roster). Win or go home.");
+  renderSeasonPanel();
+}
+function recordPlayoffGame(){
+  var round = SEASON.playoffs.rounds[SEASON.playoffs.idx];
+  var win = SIM.score[0] > SIM.score[1];
+  SEASON.playoffs.results.push({ round:round.name, opp:round.opp.name, abbr:round.opp.abbr,
+    us:SIM.score[0], them:SIM.score[1], win:win, weather:SIM.weather.label,
+    mvp:SIM.mvp ? SIM.mvp.name : "" });
+  ROLES.forEach(function(r){
+    var st = SIM.stats[0][r.id], ag = SEASON.agg[r.id];
+    Object.keys(ag).forEach(function(k){ ag[k] += st[k] || 0; });
+  });
+  if(!win){
+    SEASON.playoffs.eliminated = true; SEASON.playoffActive = false;
+    simLogAdd("💔 Season over in the " + round.name + ". " + round.opp.name + " end the run " + SIM.score[1] + "-" + SIM.score[0] + ".", true);
+  } else if(SEASON.playoffs.idx >= 3){
+    SEASON.playoffs.champion = true; SEASON.playoffActive = false;
+    var perfect = SEASON.results.every(function(r){ return r.win; });
+    simLogAdd(perfect ? "🏆🏆 PERFECT SEASON! 17-0 AND SUPER BOWL CHAMPIONS! The undefeated dream is REAL."
+      : "🏆 SUPER BOWL CHAMPIONS! Your drafted team wins it all!", true);
+    simBanner("🏆 SUPER BOWL CHAMPIONS!", perfect
+      ? "17-0 plus a Super Bowl. Perfection. Confetti cannons at maximum."
+      : "Your team wins the Super Bowl " + SIM.score[0] + "-" + SIM.score[1] + "!");
+    if(!SIM.quiet){
+      var colors = ["#ffc72c", "#ffffff", "#38bdf8", "#f472b6", "#22c55e"];
+      SIM.celebration = { team:"Your Team", short:"YOU", scorer:"Super Bowl Champions",
+        startedAt:Date.now(), duration:5200,
+        pieces:Array.from({ length:320 }, function(_, i){
+          var left = i % 2 === 0;
+          return { left:left, delay:Math.random() * 1600, x:Math.random() * 40,
+            vx:(left ? 1 : -1) * (60 + Math.random() * 170), vy:-(170 + Math.random() * 230),
+            size:4 + Math.random() * 7, rot:Math.random() * Math.PI, spin:(Math.random() - 0.5) * 16,
+            color:colors[i % colors.length] };
+        }) };
+    }
+  }
+  renderSeasonPanel();
+}
 function seasonAggInit(){
   var out = {};
   ROLES.forEach(function(r){ out[r.id] = { att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
@@ -2032,7 +2150,8 @@ function startSeason(){
   }
   var pool = TEAMS.slice();
   for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
-  SEASON = { schedule:pool.slice(0, 17), idx:0, results:[], agg:seasonAggInit(), complete:false };
+  SEASON = { schedule:pool.slice(0, 17), idx:0, results:[], agg:seasonAggInit(), complete:false,
+    league:seasonInitLeague(), yourStrength:SIM.teams[0].total, playoffs:null, playoffActive:false };
   prepareSeasonGame();
   toast("Season schedule set — 17 current NFL teams, current rosters. Week 1 is ready.");
 }
@@ -2047,6 +2166,7 @@ function prepareSeasonGame(){
 function recordSeasonGame(){
   if(!SEASON || SIM.recorded) return;
   SIM.recorded = true;
+  if(SEASON.playoffActive){ recordPlayoffGame(); return; }
   var opp = SEASON.schedule[SEASON.idx];
   SEASON.results.push({ week:SEASON.idx + 1, opp:opp.name, abbr:opp.abbr, us:SIM.score[0], them:SIM.score[1],
     win:SIM.score[0] > SIM.score[1], weather:SIM.weather.label,
@@ -2055,10 +2175,17 @@ function recordSeasonGame(){
     var st = SIM.stats[0][r.id], ag = SEASON.agg[r.id];
     Object.keys(ag).forEach(function(k){ ag[k] += st[k] || 0; });
   });
+  seasonSimLeagueWeek(opp.abbr, SIM.score[0], SIM.score[1]);
   if(SEASON.results.length >= 17) SEASON.complete = true;
   renderSeasonPanel();
 }
 function nextSeasonWeek(){
+  if(SEASON && SEASON.playoffActive){
+    if(SEASON.playoffs.results.length <= SEASON.playoffs.idx){ toast("Finish this playoff game first."); return; }
+    SEASON.playoffs.idx++;
+    preparePlayoffGame();
+    return;
+  }
   if(!SEASON || SEASON.complete) return;
   if(SEASON.results.length <= SEASON.idx){ toast("Finish this week's game first."); return; }
   SEASON.idx++;
@@ -2073,15 +2200,24 @@ function simRestOfSeason(){
     SEASON.idx++;
     prepareSeasonGame();
   }
+  var wins = SEASON.results.filter(function(r){ return r.win; }).length;
+  if(SEASON.complete && wins >= 9 && !SEASON.playoffs) startPlayoffs();
+  guard = 0;
+  while(SEASON.playoffActive && guard++ < 6){
+    if(!SIM.over) simToEnd();
+    if(!SEASON.playoffActive) break;
+    SEASON.playoffs.idx++;
+    preparePlayoffGame();
+  }
   renderSeasonPanel();
   renderSimAll();
 }
 function renderSeasonPanel(){
   var panel = $("seasonPanel");
-  var nextBtn = $("seasonNextBtn"), restBtn = $("seasonRestBtn"), startBtn = $("seasonStartBtn");
+  var nextBtn = $("seasonNextBtn"), restBtn = $("seasonRestBtn"), startBtn = $("seasonStartBtn"), playoffBtn = $("playoffStartBtn");
   if(!SEASON || !SIM || SIM.kind !== "solo"){
     panel.classList.add("hidden");
-    nextBtn.classList.add("hidden"); restBtn.classList.add("hidden");
+    nextBtn.classList.add("hidden"); restBtn.classList.add("hidden"); playoffBtn.classList.add("hidden");
     startBtn.textContent = "🏆 Start 17-Game Season";
     return;
   }
@@ -2091,8 +2227,11 @@ function renderSeasonPanel(){
   var pf = SEASON.results.reduce(function(s, r){ return s + r.us; }, 0);
   var pa = SEASON.results.reduce(function(s, r){ return s + r.them; }, 0);
   startBtn.textContent = "↻ Restart Season (new schedule)";
-  nextBtn.classList.toggle("hidden", SEASON.complete || SEASON.results.length <= SEASON.idx);
-  restBtn.classList.toggle("hidden", SEASON.complete);
+  var playoffPending = SEASON.playoffActive && SEASON.playoffs.results.length > SEASON.playoffs.idx;
+  nextBtn.classList.toggle("hidden", !(playoffPending || (!SEASON.complete && SEASON.results.length > SEASON.idx)));
+  nextBtn.textContent = SEASON.playoffActive ? "➡ Next Playoff Round" : "➡ Next Week";
+  restBtn.classList.toggle("hidden", SEASON.complete && !SEASON.playoffActive);
+  playoffBtn.classList.toggle("hidden", !(SEASON.complete && wins >= 9 && !SEASON.playoffs));
   var html = "<h3 style='font-family:Oswald,sans-serif;text-transform:uppercase;margin:4px 0'>🏆 17-Game Season — " +
     wins + "-" + losses + " • PF " + pf + " • PA " + pa + " • Diff " + (pf - pa >= 0 ? "+" : "") + (pf - pa) + "</h3>";
   if(SEASON.complete){
@@ -2115,6 +2254,44 @@ function renderSeasonPanel(){
       (r ? (r.win ? "W " : "L ") + r.us + "-" + r.them + " • " + esc(r.weather) : esc(opp.name)) + "</div>";
   });
   html += "</div>";
+  if(SEASON.playoffs){
+    html += "<h4 style='margin:10px 0 4px'>🏆 Playoffs</h4><div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px'>";
+    SEASON.playoffs.rounds.forEach(function(round, i){
+      var r = SEASON.playoffs.results[i];
+      var bg = r ? (r.win ? "rgba(34,197,94,.25)" : "rgba(239,68,68,.25)")
+        : (SEASON.playoffActive && i === SEASON.playoffs.idx ? "rgba(255,199,44,.3)" : "rgba(255,255,255,.07)");
+      html += "<div style='background:" + bg + ";border-radius:8px;padding:6px 8px;font-size:12px'><b>" + esc(round.name) +
+        " vs " + esc(round.opp.abbr) + "</b><br>" + (r ? (r.win ? "W " : "L ") + r.us + "-" + r.them : esc(round.opp.name)) + "</div>";
+    });
+    html += "</div>";
+    if(SEASON.playoffs.champion) html += "<p><b>🏆 SUPER BOWL CHAMPIONS!</b>" +
+      (SEASON.results.every(function(r){ return r.win; }) ? " And a perfect 17-0 regular season. Immortality." : "") + "</p>";
+    else if(SEASON.playoffs.eliminated) html += "<p>Eliminated — the run ends here. Restart the season to run it back.</p>";
+  } else if(SEASON.complete && wins >= 9){
+    html += "<p><b>You made the playoffs at " + wins + "-" + losses + "!</b> Hit Start Playoffs: Wild Card → Divisional → Conference Championship → Super Bowl, against the strongest current rosters in the league.</p>";
+  } else if(SEASON.complete){
+    html += "<p>At " + wins + "-" + losses + " you miss the playoffs (need 9+ wins). Restart the season to run it back.</p>";
+  }
+  var rankings = seasonPowerRankings();
+  if(rankings.length){
+    var you = rankings.filter(function(e){ return e.you; })[0];
+    html += "<h4 style='margin:12px 0 4px'>📊 League Power Rankings</h4>" +
+      "<p style='margin:2px 0;font-size:13px'>You are <b>#" + you.rank + "</b> of 33 • Strength of schedule so far: <b>" +
+      fmt1(you.sos) + "</b> (avg opponent rating) • Playoff picture: top 7 are " +
+      rankings.slice(0, 7).map(function(e){ return esc(e.abbr); }).join(", ") + ".</p>" +
+      "<div style='max-height:300px;overflow-y:auto'><table style='width:100%;font-size:12px;border-collapse:collapse'>" +
+      "<thead><tr><th style='text-align:left;padding:3px 6px'>#</th><th style='text-align:left;padding:3px 6px'>Team</th>" +
+      "<th style='padding:3px 6px'>W-L</th><th style='padding:3px 6px'>Diff</th><th style='padding:3px 6px'>SOS</th><th style='padding:3px 6px'>Rating</th></tr></thead><tbody>";
+    rankings.forEach(function(e){
+      html += "<tr" + (e.you ? " style='background:rgba(255,199,44,.25);font-weight:700'" : "") + ">" +
+        "<td style='padding:3px 6px'>" + e.rank + "</td><td style='padding:3px 6px'>" + esc(e.name) + "</td>" +
+        "<td style='padding:3px 6px;text-align:center'>" + e.w + "-" + e.l + "</td>" +
+        "<td style='padding:3px 6px;text-align:center'>" + (e.diff >= 0 ? "+" : "") + e.diff + "</td>" +
+        "<td style='padding:3px 6px;text-align:center'>" + (e.sos ? fmt1(e.sos) : "—") + "</td>" +
+        "<td style='padding:3px 6px;text-align:center'>" + fmt1(e.strength) + "</td></tr>";
+    });
+    html += "</tbody></table></div><p style='font-size:11px;opacity:.7'>The other 31 teams sim their weeks in the background. Ranking = win% + point differential + roster rating.</p>";
+  }
   if(SEASON.results.length){
     html += "<h4 style='margin:8px 0 4px'>Your season totals</h4><table style='width:100%;font-size:12px;border-collapse:collapse'><tbody>";
     ROLES.forEach(function(r){
@@ -2424,6 +2601,7 @@ $("simNewOppBtn").addEventListener("click", function(){ SEASON = null; prepareSi
 $("seasonStartBtn").addEventListener("click", startSeason);
 $("seasonNextBtn").addEventListener("click", nextSeasonWeek);
 $("seasonRestBtn").addEventListener("click", simRestOfSeason);
+$("playoffStartBtn").addEventListener("click", startPlayoffs);
 $("simSoloBtn").addEventListener("click", function(){
   if(!SIM || SIM.kind !== "solo") prepareSim("solo");
   $("simPanel").scrollIntoView({ behavior:"smooth" });

@@ -21,7 +21,7 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <span class="current" aria-current="page">Calculations</span>
 <a href="../patch-notes/">Patch Notes</a>
 </nav><div class="wrap">
-<div class="version">Version 2.2.0</div>
+<div class="version">Version 2.3.0</div>
 <h1>How the <span>Calculations</span> Work</h1>
 <p>Every percentage and formula in Build a 17-0 Team, out in the open. The sim is a probability model driven by live Sleeper projections — outcomes are rolled from these numbers, then animated. The animation never decides the result.</p>
 
@@ -173,8 +173,11 @@ a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
 <li>Every opponent fields its <b>current roster's best lineup</b> by live Sleeper projection (best QB/RB/WR/WR/TE, its OL unit, its BASE defense, best DP).</li>
 <li>Weather, chemistry, return TDs, win probability, and MVP all apply every week. Snow gets likelier from Week 12.</li>
 <li>Record, points for/against, and your players' season totals accumulate across all 17 games.</li>
+<li><b>League sim:</b> the other 31 teams play each other every week in the background. Background game margin = (rating difference × 0.55) + bell-curve noise (σ 8), around a ~42-point total.</li>
+<li><b>Power rankings:</b> all 32 NFL teams plus yours, ranked by win% × 100 + point differential per game × 0.3 + roster rating × 0.2. Strength of schedule = average opponent rating faced.</li>
+<li><b>Playoffs:</b> finish 9-8 or better and you enter a four-round bracket — Wild Card, Divisional, Conference Championship, Super Bowl — against the four strongest current rosters, weakest of the four first. Win or go home; a 17-0 team that also wins the Super Bowl gets the nuclear confetti.</li>
 </ul>
 </div>
-<p class="note">All numbers above are the live formulas as of Version 2.2.0. When they change, this page and the <a href="../patch-notes/">patch notes</a> change with them.</p>
+<p class="note">All numbers above are the live formulas as of Version 2.3.0. When they change, this page and the <a href="../patch-notes/">patch notes</a> change with them.</p>
 
 <p class="note" style="margin-top:36px"><a href="../">← Back to Build a 17-0 Team</a></p></div></body></html>
