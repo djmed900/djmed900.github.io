@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patch Notes | Build a 17-0 Team | Big Ballers Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Barlow,system-ui,sans-serif;background:#0d1512;color:#f3f4f6;line-height:1.55}
+nav{background:#111;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;font-weight:700;border-bottom:4px solid #E10600}
+nav a{color:#fff;text-decoration:none;padding:6px 10px}nav .bbg{background:#FFD400;color:#111;padding:4px 8px;letter-spacing:.08em}
+nav .current{background:#E10600;color:#fff;padding:6px 10px}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:Oswald,Barlow,sans-serif;text-transform:uppercase;font-size:42px;margin:8px 0}h1 span{color:#FFD400}
+h2{font-family:Oswald,Barlow,sans-serif;text-transform:uppercase;margin-top:34px;color:#FFD400}
+h3{margin-top:22px}.version{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;vertical-align:top}
+th{color:#FFD400;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px;font-size:13px}
+.formula{background:#111;border-left:4px solid #FFD400;padding:10px 14px;border-radius:8px;overflow-x:auto;white-space:nowrap}
+a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
+</style></head><body><nav aria-label="Big Ballers Gazette navigation"><span class="bbg">BBG</span>
+<a href="../../">Home</a>
+<a href="../calculations/">Calculations</a>
+<span class="current" aria-current="page">Patch Notes</span>
+</nav><div class="wrap">
+<div class="version">Version 2.1.0</div>
+<h1>Patch <span>Notes</span></h1>
+<p>Every version of Build a 17-0 Team and what changed. The version number under the game heading always matches the latest entry here — if your page shows an older number, hard-refresh.</p>
+
+<div class="card"><h3>Version 2.1.0 — Dec 31, 2026</h3><ul>
+<li>Top bar on the game page cleaned up: <b>Home, Calculations, Patch Notes</b> only — week links removed.</li>
+<li>New <a href="../calculations/">Calculations page</a>: every percentage and formula in the game, out in the open.</li>
+<li>New Patch Notes page (this one), updated with every version from here on.</li>
+</ul></div>
+
+<div class="card"><h3>Version 2.0.0 — Dec 31, 2026</h3><ul>
+<li><b>17-game season mode:</b> face 17 distinct current NFL teams, each with its current roster's best lineup. Schedule grid, record, PF/PA, season player totals, Sim Rest of Season, final verdict.</li>
+<li><b>Pick-sixes &amp; scoop-and-scores:</b> turnovers can be returned for touchdowns, with the return animated and return TDs on the stat sheet.</li>
+<li><b>Weather:</b> clear / rain / wind / snow rolled per game, affecting deep passing, interceptions, kicking, punts, and fumbles — animated on the field.</li>
+<li><b>Chemistry bonus:</b> same-team stacks (QB+WR, OL+RB, BASE+DP, …) add up to +3.0; real-roster opponents capped at +1.5.</li>
+<li><b>Win-probability graph</b> updating every play, and a <b>game MVP</b> named at the final whistle.</li>
+</ul></div>
+
+<div class="card"><h3>Version 1.5.0 — Dec 31, 2026</h3><ul>
+<li><b>Rating recalibration:</b> raw projections normalized onto a common scale per role, so a star DP's IDP points no longer outweigh an entire BASE defense. Numbers box still shows raw projections.</li>
+<li><b>Visible version number</b> added under the game heading, bumped with every update.</li>
+</ul></div>
+
+<div class="card"><h3>Version 1.4.0 — Dec 31, 2026</h3><ul>
+<li><b>Touchdown celebration:</b> confetti cannons from both sides, scorer overlay and banner, and about 1.8 extra seconds before the next play so you can see who scored.</li>
+</ul></div>
+
+<div class="card"><h3>Version 1.3.0 — Dec 31, 2026</h3><ul>
+<li><b>Defense &amp; O-line matter more:</b> defense rating and OL projection directly move sack, INT, completion, YAC, run, and fumble rates. Fixed the advantage formula using your own defense to help your offense.</li>
+<li><b>Fumbles on the stat sheet:</b> fumbles lost for the carrier, forced fumbles for BASE/DP, forced-by named in the log.</li>
+<li><b>Camera fix:</b> follows play progression, frames the end zone, players clamped inside the field.</li>
+<li><b>Ball sync fix:</b> receiver and ball now arrive at the catch point together — no more teleporting catches.</li>
+<li><b>Playbook:</b> 17 pass plays / 12 run plays, weighted frequencies. Jet sweep is rare (~1.8% of runs); RB target share down to ~7%.</li>
+</ul></div>
+
+<div class="card"><h3>Version 1.2.0 — Dec 31, 2026</h3><ul>
+<li><b>Coverage fix:</b> defenders play man/zone until the throw, then only the nearest few break on the ball. The target is no longer telegraphed before the pass.</li>
+</ul></div>
+
+<div class="card"><h3>Version 1.1.0 — Dec 30, 2026</h3><ul>
+<li><b>Circle-player game sim:</b> jersey numbers in circles, named plays with routes drawn pre-snap, play-by-play log, projections/live-stats box, upset chance.</li>
+<li><b>VS Computer mode:</b> you pick first, the CPU answers from its own roll with its best open-role option.</li>
+<li>Game added to the Big Ballers Gazette site with a home-page link.</li>
+</ul></div>
+
+<div class="card"><h3>Version 1.0.0 — Dec 6, 2026</h3><ul>
+<li>Launch: roll NFL teams, fill QB / RB / WR1 / WR2 / TE / OL / BASE / DP.</li>
+<li><b>Live Sleeper data:</b> rosters, depth charts, and season stats pulled at page load — nothing hard-coded, no player overalls.</li>
+<li>OL is the whole offensive line as one pick; WR1/WR2 show the full WR list (up to 8).</li>
+<li><b>VS Player vs Player</b> on one screen: 16 alternating picks, team re-rolls every pick.</li>
+<li><b>Injury-proof scoring:</b> per-game rates with missed games filled at replacement level; VS decided role-by-role with total points shown alongside.</li>
+<li>Auto-roll every round; totals at the end.</li>
+</ul></div>
+
+<p class="note" style="margin-top:36px"><a href="../">← Back to Build a 17-0 Team</a></p></div></body></html>

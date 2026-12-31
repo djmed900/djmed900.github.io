@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculations | Build a 17-0 Team | Big Ballers Gazette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Barlow,system-ui,sans-serif;background:#0d1512;color:#f3f4f6;line-height:1.55}
+nav{background:#111;color:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;font-weight:700;border-bottom:4px solid #E10600}
+nav a{color:#fff;text-decoration:none;padding:6px 10px}nav .bbg{background:#FFD400;color:#111;padding:4px 8px;letter-spacing:.08em}
+nav .current{background:#E10600;color:#fff;padding:6px 10px}
+.wrap{max-width:920px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:Oswald,Barlow,sans-serif;text-transform:uppercase;font-size:42px;margin:8px 0}h1 span{color:#FFD400}
+h2{font-family:Oswald,Barlow,sans-serif;text-transform:uppercase;margin-top:34px;color:#FFD400}
+h3{margin-top:22px}.version{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;margin:14px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;vertical-align:top}
+th{color:#FFD400;text-transform:uppercase;font-size:12px;letter-spacing:.05em}
+code{background:rgba(255,255,255,.1);padding:1px 5px;border-radius:5px;font-size:13px}
+.formula{background:#111;border-left:4px solid #FFD400;padding:10px 14px;border-radius:8px;overflow-x:auto;white-space:nowrap}
+a{color:#7dd3fc}.note{opacity:.82;font-size:14px}ul{padding-left:20px}
+</style></head><body><nav aria-label="Big Ballers Gazette navigation"><span class="bbg">BBG</span>
+<a href="../../">Home</a>
+<span class="current" aria-current="page">Calculations</span>
+<a href="../patch-notes/">Patch Notes</a>
+</nav><div class="wrap">
+<div class="version">Version 2.1.0</div>
+<h1>How the <span>Calculations</span> Work</h1>
+<p>Every percentage and formula in Build a 17-0 Team, out in the open. The sim is a probability model driven by live Sleeper projections — outcomes are rolled from these numbers, then animated. The animation never decides the result.</p>
+
+<h2>1. Draft &amp; Scoring</h2>
+<div class="card">
+<ul>
+<li><b>Team roll:</b> each round a team is drawn uniformly from the 32 current NFL teams (3.125% each), auto-rolled. You get <b>2 rerolls</b> per game (each VS player gets their own).</li>
+<li><b>Roles:</b> QB, RB, WR1, WR2, TE, OL (whole unit), BASE (whole defense), DP. WR1/WR2 show the team's full WR list, up to 8, in depth-chart order.</li>
+<li><b>VS winner:</b> role-by-role points (QB vs QB, RB vs RB, …), 1 point per role. Total points are shown as a stat only.</li>
+</ul>
+<h3>Injury-proof score</h3>
+<p class="formula">eff. pts/gm = (season points + missed games × replacement) ÷ team games</p>
+<table><tr><th>Role</th><th>Replacement pts per missed game</th></tr>
+<tr><td>QB</td><td>13</td></tr><tr><td>RB</td><td>7</td></tr><tr><td>WR1 / WR2</td><td>6</td></tr>
+<tr><td>TE</td><td>5</td></tr><tr><td>DP (IDP points)</td><td>4</td></tr><tr><td>BASE (DEF points)</td><td>5</td></tr></table>
+<ul>
+<li>Under 4 games played, the rate is blended back toward replacement level (small-sample guard). A 0-game player scores pure replacement, never 0.</li>
+<li><b>OL unit score</b> = offensive yards/game ÷ 15 + yards/play × 1.5 − sacks allowed/game × 2.</li>
+</ul>
+<h3>Rating normalization (sim only)</h3>
+<p>Raw projections aren't comparable across roles — a star DP can project 19 IDP pts/gm while a whole BASE defense projects 10. Before any sim formula, each role is mapped onto a common scale (average drafted team: offense ≈ 84, defense ≈ 13). The numbers box still shows the raw projection.</p>
+<table><tr><th>Role</th><th>Sim rating formula</th></tr>
+<tr><td>QB</td><td><code>16 + (raw − 19) × 0.55</code></td></tr>
+<tr><td>RB</td><td><code>12 + (raw − 15) × 0.50</code></td></tr>
+<tr><td>WR1</td><td><code>12 + (raw − 16) × 0.55</code></td></tr>
+<tr><td>WR2</td><td><code>10 + (raw − 13) × 0.55</code></td></tr>
+<tr><td>TE</td><td><code>8 + (raw − 10) × 0.50</code></td></tr>
+<tr><td>OL</td><td><code>26 + (raw − 27) × 0.70</code></td></tr>
+<tr><td>BASE</td><td><code>6 + (raw − 7) × 0.80</code></td></tr>
+<tr><td>DP</td><td><code>7 + (raw − 12) × 0.45</code></td></tr></table>
+<h3>Chemistry</h3>
+<p>Picks from the same real NFL team stack: QB+WR1 <b>+1.2</b>, QB+WR2 <b>+1.0</b>, OL+RB <b>+1.0</b>, BASE+DP <b>+1.0</b>, QB+TE <b>+0.8</b>, OL+QB <b>+0.8</b>, QB+RB <b>+0.7</b>, any other same-team pair <b>+0.5</b>. Total bonus capped at <b>+3.0</b> (75% to offense, 25% to defense). A real NFL opponent's chemistry is capped at <b>+1.5</b> so a drafted stack is a genuine edge.</p>
+</div>
+
+<h2>2. Matchup Projection</h2>
+<div class="card">
+<p class="formula">projected margin = clamp((your total − opp total) × 0.55, −18, +18)</p>
+<p class="formula">win chance = clamp(1 ÷ (1 + e^(−margin ÷ 7)), 10%, 90%)</p>
+<ul>
+<li>Projected score starts at 21–21, split by half the margin each way.</li>
+<li>The 10% floor / 90% cap is the upset chance: no favorite is ever a lock.</li>
+<li><b>Game-day form:</b> each team rolls a form value at kickoff — bell curve, standard deviation 0.3, clamped ±0.7. This is the main upset engine.</li>
+<li><b>Play advantage</b> (used in almost every roll below):</li>
+</ul>
+<p class="formula">adv = clamp((offense − 84) × 0.03 − (opp defense − 13) × 0.10 + form difference, −1.15, +1.15)</p>
+</div>
+
+<h2>3. Play Calling</h2>
+<div class="card">
+<table><tr><th>Situation</th><th>Pass %</th></tr>
+<tr><td>Base</td><td>56%</td></tr>
+<tr><td>3rd &amp; 7+</td><td>85%</td></tr>
+<tr><td>3rd &amp; 2 or less</td><td>35%</td></tr>
+<tr><td>2nd &amp; 10+</td><td>72%</td></tr>
+<tr><td>Late and trailing</td><td>88%</td></tr>
+<tr><td>Q4, leading by 8+, under 5:00</td><td>28%</td></tr>
+<tr><td>Ball inside the 8</td><td>capped at 50%</td></tr></table>
+<p>17 pass plays (Four Verticals, Deep Post, Slant-Flat, Mesh, Bootleg, Bubble Screen, Flood, Smash, Levels, RPO, Play Action, …) with target weights per play, scaled by role (WR1 ×1.15, WR2 ×1.0, TE ×0.88, RB ×0.85) and target quality. In testing the RB sees about <b>7% of targets</b> — a checkdown outlet, not a WR.</p>
+<h3>Run play frequency (weighted)</h3>
+<table><tr><th>Play</th><th>Share of runs</th></tr>
+<tr><td>Inside Zone</td><td>16.9%</td></tr><tr><td>Duo</td><td>13.7%</td></tr>
+<tr><td>Counter / Power</td><td>12.7% each</td></tr><tr><td>Outside Stretch</td><td>11.6%</td></tr>
+<tr><td>Toss Sweep</td><td>7.9%</td></tr><tr><td>Trap</td><td>7.4%</td></tr>
+<tr><td>HB Draw</td><td>6.9%</td></tr><tr><td>QB Draw</td><td>3.7%</td></tr>
+<tr><td>QB Keeper</td><td>3.2%</td></tr><tr><td>Jet Sweep</td><td>1.8%</td></tr>
+<tr><td>End Around</td><td>1.6%</td></tr></table>
+</div>
+
+<h2>4. Passing Outcomes</h2>
+<div class="card">
+<p>Rolled in order: sack → interception → completion. “Defense edge” = opponent defense rating − 13.</p>
+<h3>Sack</h3>
+<p class="formula">sack % = clamp(5.5% − (OL − 26) × 0.42% + defense edge × 0.25% − adv × 0.6%, 1.8%, 12.5%)</p>
+<p>Examples: bad OL (20) vs strong defense (18) ≈ <b>9.6%</b> · average vs average ≈ <b>5.3%</b> · elite OL (32) vs weak defense (9) ≈ <b>1.9%</b>. Sack loss: 4–9 yards. The DP is credited with 40% of sacks.</p>
+<h3>Interception</h3>
+<p class="formula">INT % = clamp(1.9% + depth × 0.07% − (QB − 16) × 0.11% + defense edge × 0.12% − adv × 0.4% + weather, 0.6%, 6%)</p>
+<p>An average QB throwing 15 yards deep in clear weather: about <b>3%</b>. The DP is credited with 35% of interceptions.</p>
+<h3>Completion</h3>
+<p class="formula">comp % = clamp(71.5% − depth × 0.85% + (target − 12) × 0.9% − defense edge × 0.5% + adv × 2.5% + weather, 32%, 84%)</p>
+<p>Screens: 86% base, adjusted by defense edge, clamped 78–90%. Average target, average defense: 5 yards deep ≈ <b>67%</b> · 10 yards ≈ <b>63%</b> · 20 yards ≈ <b>55%</b>.</p>
+<h3>Yards after catch</h3>
+<ul>
+<li>YAC is a bell curve averaging about <b>2.6 yards</b> for an average receiver, more for stars, scaled down up to 18% against an elite defense.</li>
+<li><b>Explosive YAC:</b> 7% base chance (3.5–10% by defense) to add 10–26 extra yards.</li>
+<li>Total gain = target depth + YAC, capped at the goal line.</li>
+</ul>
+<h3>Fumbles</h3>
+<p>After a completion: <b>0.7%</b> base. On a run: <b>0.9%</b> base. Both scale with defense edge (+0.08–0.09% per point) and rain adds <b>+0.4%</b>. Clamped 0.3–2.4%. Fumbles lost and forced fumbles show on the stat sheet.</p>
+</div>
+
+<h2>5. Running Outcomes</h2>
+<div class="card">
+<p class="formula">gain = bell curve (σ 3.4) + 4.55 + adv + carrier skill + (OL − 26) × 0.09 − defense edge × 0.10 + weather</p>
+<ul>
+<li>Carrier skill = (carrier rating − 13 for RB / 12 for others) × 0.14.</li>
+<li><b>Explosive run:</b> 6% base chance (3–9% by defense) to add 12–34 yards.</li>
+<li>Gain clamped between −4 and the goal line.</li>
+</ul>
+</div>
+
+<h2>6. Defensive Return Touchdowns</h2>
+<div class="card">
+<p class="formula">pick-six % = clamp(8% + (50 − INT spot) × 0.4%, 3%, 28%)</p>
+<p class="formula">scoop-and-score % = clamp(6% + (50 − fumble spot) × 0.3%, 2%, 20%)</p>
+<p>The closer the turnover happens to the offense's own end zone, the shorter the return — pick the ball at the offense's 20 and it's a <b>20%</b> pick-six chance; pick it in the red zone you're defending and it's the <b>3%</b> floor. In testing, about 6–12% of interceptions and ~3% of fumbles become return TDs.</p>
+</div>
+
+<h2>7. Weather</h2>
+<div class="card">
+<table><tr><th>Weather</th><th>Chance</th><th>Effects</th></tr>
+<tr><td>☀️ Clear</td><td>~55%</td><td>None</td></tr>
+<tr><td>🌧️ Rain</td><td>~15%</td><td>Deep comp −3%, INT +0.5%, FG −5%, punt −2 yds, fumbles +0.4%, run +0.1</td></tr>
+<tr><td>💨 Wind</td><td>~15%</td><td>Deep comp −5%, INT +0.6%, FG −10%, punt −4 yds, run +0.1</td></tr>
+<tr><td>❄️ Snow</td><td>~15% (22% in Weeks 12–17)</td><td>Deep comp −6%, INT +0.8%, FG −12%, punt −6 yds, run +0.2</td></tr></table>
+<p class="note">“Deep” means a target depth of 12+ yards. Weather is rolled per game and shown in the matchup panel and on the field.</p>
+</div>
+
+<h2>8. Kicking, Fourth Down &amp; Endgame</h2>
+<div class="card">
+<ul>
+<li><b>Field goal:</b> 97% from 30 yards and in, −1.8% per yard beyond 30, plus weather. Clamped 25–97%. A 47-yarder in clear weather: about <b>66%</b>.</li>
+<li><b>Punt:</b> net 36–49 yards, plus weather.</li>
+<li><b>Going for it:</b> 4th &amp; 2 or less from midfield territory, late and trailing, or any 4th down in overtime. Otherwise kick inside the 42, punt beyond it.</li>
+<li><b>Onside kick:</b> trailing by 1–8 with under 2:30 left after a score — <b>18%</b> recovery chance.</li>
+<li><b>Kneel-downs</b> when leading late; <b>overtime</b> is next-score-wins after a tie.</li>
+<li>Clock: 10-minute quarters, accelerated. Play clock use varies by outcome (incompletions stop it, completions and runs bleed it).</li>
+</ul>
+</div>
+
+<h2>9. Win Probability Graph</h2>
+<div class="card">
+<p>Updated after every play from the current score, time remaining, field position, down, and the pregame projection:</p>
+<p class="formula">WP = 1 ÷ (1 + e^(−(score diff + projected margin × time left + possession edge) ÷ (7 × √time left)))</p>
+<p>Possession edge rewards the team with the ball, better field position, and earlier downs. Clamped 1–99% until the final whistle.</p>
+</div>
+
+<h2>10. Game MVP</h2>
+<div class="card">
+<p>Scored like a fantasy line across both teams: pass yards ÷ 25, pass TD ×4, INT −2, rush/rec yards ÷ 10, rush/rec TD ×6, +1 per reception, tackles +1, sacks ×3, takeaways ×4, return TD ×6, fumbles lost −2. OL scores on sacks allowed; BASE on sacks, takeaways, and return TDs. Highest score is MVP.</p>
+</div>
+
+<h2>11. 17-Game Season Mode</h2>
+<div class="card">
+<ul>
+<li>Schedule: <b>17 distinct current NFL teams</b> drawn at random from the 32 — no repeats.</li>
+<li>Every opponent fields its <b>current roster's best lineup</b> by live Sleeper projection (best QB/RB/WR/WR/TE, its OL unit, its BASE defense, best DP).</li>
+<li>Weather, chemistry, return TDs, win probability, and MVP all apply every week. Snow gets likelier from Week 12.</li>
+<li>Record, points for/against, and your players' season totals accumulate across all 17 games.</li>
+</ul>
+</div>
+<p class="note">All numbers above are the live formulas as of Version 2.1.0. When they change, this page and the <a href="../patch-notes/">patch notes</a> change with them.</p>
+
+<p class="note" style="margin-top:36px"><a href="../">← Back to Build a 17-0 Team</a></p></div></body></html>
