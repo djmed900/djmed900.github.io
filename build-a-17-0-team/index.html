@@ -230,7 +230,7 @@
     <div class="badge">🏈 Spin • Draft • Go Undefeated</div>
     <h1>Build a <span>17-0</span> Team</h1>
     <!-- Bump this version with every game update so the live page proves it is current. -->
-    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.3.1</div>
+    <div id="gameVersion" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:2px">Version 2.4.0</div>
     <p class="sub">A new team auto-rolls at the start of every round — no button to press. You pick which open role to fill from that team, then pick your player. Play solo to chase 17-0, or use the dropdown to switch to VS and draft head-to-head on one screen. Every pick is scored injury-proof: per-game rate, with missed games filled at replacement level instead of zero, and all 8 scores are added up into a total at the end.</p>
     <div class="how">
       <div><b>1</b> &nbsp;Team auto-rolls</div>
@@ -1166,7 +1166,7 @@ function simInitStats(team){
     var p = team.lineup[r.id];
     out[r.id] = { role:r.id, name:p ? p.name : r.id, number:(p && p.number != null ? p.number : (SIM_FALLBACK_NUM[r.id] || null)),
       proj:(team.raw ? team.raw[r.id] : team.per[r.id]), att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
-      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fum:0, fumLost:0, ff:0, returnTD:0 };
+      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fum:0, fumLost:0, ff:0, returnTD:0, drops:0, pbu:0, penalties:0 };
   });
   return out;
 }
@@ -1202,7 +1202,7 @@ function prepareSim(kind, seasonOpp){
   var probA = simClamp(1 / (1 + Math.exp(-margin / 7)), 0.10, 0.90);
   SIM = { kind:kind, teams:[a, b], margin:margin, probA:probA,
     proj:[Math.max(3, Math.round(21 + margin / 2)), Math.max(3, Math.round(21 - margin / 2))],
-    poss:0, opening:0, q:1, clock:600, ballOn:25, down:1, toGo:10, score:[0, 0],
+    poss:0, opening:0, q:1, clock:600, ballOn:25, down:1, toGo:10, score:[0, 0], timeouts:[3, 3],
     stats:[simInitStats(a), simInitStats(b)], log:[], plays:0, form:[0, 0],
     weather:simRollWeather(SEASON && kind === "solo" ? SEASON.idx + 1 : null),
     wpHistory:[], mvp:null, recorded:false,
@@ -1224,7 +1224,8 @@ function stopSim(){
 }
 function simClockText(){
   var m = Math.floor(Math.max(0, SIM.clock) / 60), s = Math.floor(Math.max(0, SIM.clock) % 60);
-  return (SIM.q > 4 ? "OT" : "Q" + SIM.q) + " " + m + ":" + (s < 10 ? "0" : "") + s;
+  return (SIM.q > 4 ? "OT" : "Q" + SIM.q) + " " + m + ":" + (s < 10 ? "0" : "") + s +
+    (SIM.timeouts ? " • TO " + SIM.teams[0].short + " " + SIM.timeouts[0] + " / " + SIM.teams[1].short + " " + SIM.timeouts[1] : "");
 }
 function simBallText(){
   if(SIM.ballOn < 50) return "ball on own " + Math.round(SIM.ballOn);
@@ -1249,7 +1250,7 @@ function simStatLine(st){
   if(st.role === "RB") return (st.car || st.tgt) ? (st.car + " car, " + st.rushYds + " yds, " + st.rushTD + " TD" + (st.tgt ? " • " + st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds" : "") + fumTxt) : "—";
   if(st.role === "WR1" || st.role === "WR2" || st.role === "TE") return st.tgt ? (st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds, " + st.recTD + " TD" + (st.car ? " • " + st.car + " car, " + st.rushYds + " yds" : "") + fumTxt) : "—";
   if(st.role === "OL") return SIM.started ? ("Unit: " + st.sacks + " sack" + (st.sacks === 1 ? "" : "s") + " allowed") : "Full unit (6 circles)";
-  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "") + (st.returnTD ? ", " + st.returnTD + " return TD" : "")) : "Full unit (11 circles)";
+  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.pbu ? ", " + st.pbu + " PBU" : "") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "") + (st.returnTD ? ", " + st.returnTD + " return TD" : "")) : "Full unit (11 circles)";
   if(st.role === "DP") return SIM.started ? (st.tackles + " tackles, " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "") + (st.returnTD ? ", " + st.returnTD + " return TD" : "")) : "Star defender ★";
   return "—";
 }
@@ -1431,6 +1432,24 @@ function createSimPlay(){
     play.text = simLast(me.lineup.QB.name) + " takes a knee — " + me.name + " are running out the clock.";
     buildSimActors(play); return play;
   }
+  /* Pre-snap penalties */
+  var preSnap = Math.random();
+  if(preSnap < 0.022){
+    play.kind = "penalty"; play.outcome = "penalty"; play.name = "🚩 False Start";
+    play.penalty = { yards:-5, replayDown:true, nullify:true };
+    play.gain = -5; play.clockUse = 8; play.carrierRole = "QB";
+    play.text = "🚩 FLAG — false start on " + me.name + ". Five-yard penalty, replay the down.";
+    buildSimActors(play); return play;
+  }
+  if(preSnap < 0.034){
+    play.kind = "penalty"; play.outcome = "penalty"; play.name = "🚩 Encroachment";
+    play.penalty = { yards:5, replayDown:true, nullify:true, autoFirst:SIM.toGo <= 5 };
+    play.gain = 5; play.clockUse = 8; play.carrierRole = "QB";
+    play.text = "🚩 FLAG — encroachment on " + op.name + ". Five free yards" + (play.penalty.autoFirst ? " and an automatic first down." : ", replay the down.");
+    buildSimActors(play); return play;
+  }
+  /* Prevent defense: protecting a lead late */
+  play.prevent = SIM.q === 4 && SIM.clock < 300 && (SIM.score[1 - poss] - SIM.score[poss]) > 7;
   /* Fourth down decisions */
   if(SIM.down === 4){
     var goForIt = (SIM.toGo <= 2 && ballOn >= 45) || (late && diff < 0) || (SIM.q > 4);
@@ -1438,10 +1457,12 @@ function createSimPlay(){
       var dist = Math.round(100 - ballOn + 17);
       var pGood = simClamp(0.97 - Math.max(0, dist - 30) * 0.018 + (SIM.weather ? SIM.weather.fg : 0), 0.25, 0.97);
       play.kind = "fg"; play.name = "Field Goal Attempt • " + dist + " yards";
-      play.outcome = Math.random() < pGood ? "fg-good" : "fg-miss";
+      play.outcome = Math.random() < 0.015 ? "fg-block" : (Math.random() < pGood ? "fg-good" : "fg-miss");
       play.clockUse = 12;
       play.text = play.outcome === "fg-good"
         ? "The " + dist + "-yard field goal is GOOD for " + me.name + "."
+        : play.outcome === "fg-block"
+        ? "BLOCKED! The " + dist + "-yard field goal is swatted away — " + op.name + " take over!"
         : "The " + dist + "-yard field goal is NO GOOD — " + op.name + " take over.";
       buildSimActors(play); return play;
     }
@@ -1450,7 +1471,20 @@ function createSimPlay(){
       play.kind = "punt"; play.name = "Punt";
       play.outcome = "punt"; play.clockUse = 14;
       play.puntTo = ballOn + net;
-      play.text = me.name + " punt it away" + (play.puntTo >= 100 ? " — touchback." : ", fair caught at the " + (play.puntTo > 50 ? (100 - play.puntTo) : play.puntTo) + ".");
+      if(Math.random() < 0.007){
+        play.outcome = "punt-block";
+        play.text = me.name + " punt is BLOCKED! " + op.name + " take over deep in " + me.short + " territory!";
+      } else if(play.puntTo < 100 && Math.random() < 0.012){
+        play.outcome = "punt-return-td";
+        play.text = me.name + " punt it away — and " + op.name + " RETURN IT ALL THE WAY! Punt return TOUCHDOWN " + op.short + "!";
+      } else if(play.puntTo < 100 && Math.random() < 0.01){
+        play.outcome = "punt-muff";
+        play.text = me.name + " punt it away — MUFFED by the returner! " + me.name + " recover and keep the ball!";
+      } else {
+        play.returnYds = play.puntTo >= 100 ? 0 : Math.max(0, Math.round(simGauss() * 5 + 7));
+        play.text = me.name + " punt it away" + (play.puntTo >= 100 ? " — touchback." :
+          ", returned " + play.returnYds + " yards to the " + (100 - (play.puntTo - play.returnYds) > 50 ? (play.puntTo - play.returnYds) : 100 - (play.puntTo - play.returnYds)) + ".");
+      }
       buildSimActors(play); return play;
     }
     play.name = "GOING FOR IT ON 4TH DOWN • ";
@@ -1481,12 +1515,23 @@ function createSimPlay(){
     play.deepShot = tpl.depth[1] >= 20 && ballOn <= 65 && Math.random() < 0.025;
     if(play.deepShot){ depth = Math.round(simRand(35, 55)); play.name += " • DEEP SHOT"; }
     depth = Math.min(depth, Math.max(2, 100 - ballOn + 7));
+    if(play.prevent && !play.deepShot) depth = Math.min(depth, 12);
     play.depth = depth;
     var defEdge = op.def - 13;
     var sackP = simClamp(0.055 - (me.per.OL - 26) * 0.0042 + defEdge * 0.0025 - adv * 0.006, 0.018, 0.125);
     var intP = simClamp(0.019 + Math.max(0, depth) * 0.0007 - (me.per.QB - 16) * 0.0011 + defEdge * 0.0012 - adv * 0.004 + (SIM.weather ? SIM.weather.int : 0), 0.006, 0.06);
     var qbName = simLast(me.lineup.QB.name), tgtName = simLast(me.lineup[target].name);
-    if(Math.random() < sackP){
+    if(Math.random() < simClamp(0.035 + (me.per.QB - 16) * 0.004, 0.015, 0.07)){
+      play.kind = "run"; play.template = { name:"QB Scramble", carrier:"QB", gap:26.65, verb:"scrambles" };
+      play.name = "QB Scramble";
+      play.carrierRole = "QB";
+      play.gain = simClamp(Math.round(simGauss() * 4 + 6), -2, 100 - ballOn);
+      play.outcome = "run";
+      var st2 = play.gain >= 100 - ballOn;
+      play.text = qbName + " escapes the pocket and scrambles for " + play.gain + " yards" + (st2 ? " — TOUCHDOWN " + me.short + "!" : ".");
+      if(st2){ play.scorerRole = "QB"; play.scorerName = me.lineup.QB.name; }
+      play.clockUse = Math.round(simRand(28, 42));
+    } else if(Math.random() < sackP){
       play.outcome = "sack"; play.gain = -Math.round(simRand(4, 9));
       play.sackByDP = Math.random() < 0.4;
       play.text = "SACK! " + qbName + " is dropped for a loss of " + Math.abs(play.gain) + " by " + (play.sackByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + ".";
@@ -1499,9 +1544,9 @@ function createSimPlay(){
     } else {
       var weatherComp = (SIM.weather && depth >= 12) ? SIM.weather.deepComp : 0;
       var bombPenalty = depth > 30 ? (depth - 30) * 0.012 : 0;
-      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 - bombPenalty + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025 + weatherComp, 0.12, 0.84);
+      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 - bombPenalty + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025 + weatherComp + (play.prevent ? 0.06 : 0), 0.12, 0.88);
       if(Math.random() < compP){
-        var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22) * simClamp(1 - defEdge * 0.025, 0.82, 1.12)));
+        var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22) * simClamp(1 - defEdge * 0.025, 0.82, 1.12) * (play.prevent ? 0.7 : 1)));
         if(Math.random() < simClamp(0.07 - defEdge * 0.004, 0.035, 0.10)){
           /* Explosive YAC, with a rare breakaway tail: he is GONE */
           if(Math.random() < 0.15){ yac += Math.round(simRand(35, 80)); play.breakaway = true; }
@@ -1513,11 +1558,19 @@ function createSimPlay(){
         var td = play.gain >= 100 - ballOn;
         play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (play.breakaway ? " — HE'S GONE! Breakaway!" : play.deepShot && play.gain >= 35 ? " — the bomb connects!" : "") + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
         if(td){ play.scorerRole = target; play.scorerName = me.lineup[target].name; }
-        if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.003, 0.022)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
+        if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.003, 0.022)){ play.fumbleByDP = Math.random() < 0.35;
+          if(Math.random() < 0.48){ play.outcome = "fumble-recovered"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — but " + me.name + " fall on it and keep the ball!"; }
+          else { play.outcome = "fumble"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; } }
         play.clockUse = Math.round(simRand(25, 43));
       } else {
         play.outcome = "incomplete"; play.gain = 0;
-        play.text = qbName + "'s pass to " + tgtName + " (" + tpl.routes[target] + " route) falls incomplete.";
+        var incRoll = Math.random();
+        if(incRoll < 0.28){ play.incType = "drop"; play.text = qbName + " puts it right on " + tgtName + " (" + tpl.routes[target] + " route) — DROPPED!"; }
+        else if(incRoll < 0.53){ play.incType = "breakup"; play.pbuByDP = Math.random() < 0.35;
+          play.text = qbName + " targets " + tgtName + " (" + tpl.routes[target] + " route) — broken up by " + (play.pbuByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " secondary") + "!"; }
+        else if(incRoll < 0.65){ play.incType = "throwaway"; play.text = qbName + " is under pressure and throws it away — no one open on the " + tpl.routes[target] + " route."; }
+        else if(incRoll < 0.73){ play.incType = "batted"; play.text = qbName + "'s pass is batted down at the line of scrimmage!"; }
+        else { play.incType = "overthrow"; play.text = qbName + "'s pass to " + tgtName + " (" + tpl.routes[target] + " route) falls incomplete."; }
         play.clockUse = Math.round(simRand(10, 20));
       }
     }
@@ -1540,9 +1593,38 @@ function createSimPlay(){
     var rtd = play.gain >= 100 - ballOn;
     play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (play.breakaway ? " — HE'S GONE! Breakaway!" : "") + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
     if(rtd){ play.scorerRole = rtpl.carrier; play.scorerName = me.lineup[rtpl.carrier].name; }
-    if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.004, 0.024)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
+    if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009 + (SIM.weather && SIM.weather.fum ? SIM.weather.fum : 0), 0.004, 0.024)){ play.fumbleByDP = Math.random() < 0.35;
+          if(Math.random() < 0.48){ play.outcome = "fumble-recovered"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — but " + me.name + " fall on it and keep the ball!"; }
+          else { play.outcome = "fumble"; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; } }
     play.clockUse = Math.round(simRand(30, 47));
   }
+  /* Post-play flags: holding wipes out gains, DPI and roughing extend drives */
+  var flagRoll = Math.random();
+  if((play.outcome === "complete" || play.outcome === "run") && play.gain >= 4 && flagRoll < 0.04){
+    play.penalty = { yards:-10, replayDown:true, nullify:true };
+    play.text = "🚩 FLAG — holding on " + me.name + "! The " + play.gain + "-yard gain comes back. Ten-yard penalty, replay the down.";
+    play.name = "🚩 Holding — play nullified";
+    play.gain = -10; play.scorerRole = null; play.scorerName = null; play.breakaway = false;
+    if(play.outcome === "complete") play.outcome = "penalty";
+    else play.outcome = "penalty";
+    play.clockUse = Math.min(play.clockUse, 18);
+  } else if(play.outcome === "incomplete" && flagRoll < 0.025){
+    var dpiSpot = Math.min(Math.max(1, play.depth), Math.max(1, 99 - ballOn));
+    play.penalty = { yards:dpiSpot, autoFirst:true, nullify:true };
+    play.outcome = "penalty";
+    play.name = "🚩 Defensive Pass Interference";
+    play.text = "🚩 FLAG — defensive pass interference on " + op.name + "! Spot foul, automatic first down.";
+    play.gain = dpiSpot;
+    play.clockUse = Math.min(play.clockUse, 16);
+  } else if((play.outcome === "sack" || play.outcome === "incomplete") && flagRoll < 0.01){
+    play.penalty = { yards:15, autoFirst:true, nullify:true };
+    play.outcome = "penalty";
+    play.name = "🚩 Roughing the Passer";
+    play.text = "🚩 FLAG — roughing the passer on " + op.name + "! Fifteen yards and an automatic first down.";
+    play.gain = Math.min(15, Math.max(1, 99 - ballOn));
+    play.clockUse = Math.min(play.clockUse, 16);
+  }
+  if(play.prevent) play.name += " • Prevent defense";
   if(late && diff <= 0 && play.outcome !== "complete" && play.outcome !== "run") play.clockUse = Math.min(play.clockUse, 16);
   if(SIM.q === 4 && diff > 0 && SIM.clock < 300) play.clockUse = Math.round(play.clockUse * 1.35);
   buildSimActors(play);
@@ -1614,7 +1696,7 @@ function buildSimActors(play){
   });
   /* Carrier / target end point */
   var endY = Math.min(106.5, ballOn + play.gain + (play.gain >= 100 - ballOn ? 2.5 : 0));
-  if(play.outcome === "complete" || play.outcome === "fumble"){
+  if(play.outcome === "complete" || play.outcome === "fumble" || play.outcome === "fumble-recovered"){
     var tp = paths[play.targetRole] || paths[play.carrierRole];
     if(tp && tp.length){
       play.catchPt = tp[tp.length - 1].slice();
@@ -1641,6 +1723,10 @@ function buildSimActors(play){
     play.catchPt[1] = Math.min(106, ballOn + play.depth);
     if(np && np.length) np[np.length - 1] = play.catchPt.slice();
     play.endPt = play.catchPt.slice();
+  } else if(play.outcome === "penalty"){
+    var pp = play.targetRole ? paths[play.targetRole] : null;
+    play.catchPt = pp && pp.length ? pp[pp.length - 1].slice() : [26.65, ballOn + Math.max(0, play.depth || 0)];
+    play.endPt = play.catchPt.slice();
   } else if(play.outcome === "sack" || play.outcome === "kneel"){
     play.endPt = [25.2, ballOn + play.gain];
   }
@@ -1659,7 +1745,7 @@ function buildSimActors(play){
       var rp = paths[role] || [];
       var mid1 = rp.length > 1 ? rp[Math.floor(rp.length / 2)] : play.catchPt;
       var mid2 = rp.length > 2 ? rp[rp.length - 2] : mid1;
-      var finish = (play.outcome === "complete" || play.outcome === "fumble") ? play.endPt : play.catchPt;
+      var finish = (play.outcome === "complete" || play.outcome === "fumble" || play.outcome === "fumble-recovered") ? play.endPt : play.catchPt;
       keys = [[0, startX[role], ballOn + startDy[role]], [0.45, mid1[0], mid1[1]], [0.62, mid2[0], mid2[1]],
         [0.82, play.catchPt[0], play.catchPt[1]], [1, finish[0], finish[1]]];
     }
@@ -1734,13 +1820,13 @@ function buildSimActors(play){
             : isAssigned ? [(sx < 26.65 ? -1.0 : 1.0), 1.2]
             : isNearSafety ? [(sx < 26.65 ? -2.0 : 2.0), 2.2] : [0, -2.4];
           var breakPt = clampPt([play.catchPt[0] + off[0], play.catchPt[1] + off[1]]);
-          var finishPt = play.outcome === "complete" || play.outcome === "fumble"
+          var finishPt = play.outcome === "complete" || play.outcome === "fumble" || play.outcome === "fumble-recovered"
             ? clampPt([play.endPt[0] + off[0] * 1.6, play.endPt[1] + off[1]]) : breakPt;
           keys = [[0, sx, sy], [0.45, coverPt(0.45)[0], coverPt(0.45)[1]], [0.62, atThrow[0], atThrow[1]],
             [0.82, breakPt[0], breakPt[1]], [1, finishPt[0], finishPt[1]]];
         } else {
           var stay82 = coverPt(0.82), stayEnd = coverPt(1);
-          if(play.outcome === "complete" || play.outcome === "fumble")
+          if(play.outcome === "complete" || play.outcome === "fumble" || play.outcome === "fumble-recovered")
             stayEnd = clampPt([stayEnd[0] + (play.endPt[0] - stayEnd[0]) * 0.45, stayEnd[1] + (play.endPt[1] - stayEnd[1]) * 0.45]);
           keys = [[0, sx, sy], [0.45, coverPt(0.45)[0], coverPt(0.45)[1]], [0.62, atThrow[0], atThrow[1]],
             [0.82, stay82[0], stay82[1]], [1, stayEnd[0], stayEnd[1]]];
@@ -1798,19 +1884,35 @@ function applySimPlay(play){
   var my = SIM.stats[poss], opp = SIM.stats[other];
   SIM.plays++;
   SIM.lastPlay = play;
-  SIM.clock -= play.clockUse;
+  /* Timeout management: trailing team stops the clock late in a half */
+  if(!SIM.timeouts) SIM.timeouts = [3, 3];
+  var clockUse = play.clockUse;
+  var endHalf = (SIM.q === 2 || SIM.q === 4) && SIM.clock < 170 && SIM.clock > 25;
+  if(endHalf && clockUse > 18){
+    var trailing = SIM.score[0] === SIM.score[1] ? poss : (SIM.score[0] < SIM.score[1] ? 0 : 1);
+    var inBounds = play.outcome === "complete" || play.outcome === "run" || play.outcome === "sack" || play.outcome === "fumble-recovered";
+    if(inBounds && SIM.timeouts[trailing] > 0 && (trailing === poss || SIM.q === 4)){
+      SIM.timeouts[trailing]--;
+      clockUse = Math.min(clockUse, 9);
+      play.timeoutNote = "⏱ Timeout " + SIM.teams[trailing].name + " (" + SIM.timeouts[trailing] + " left) — clock stopped.";
+    }
+  }
+  SIM.clock -= clockUse;
   var td = (play.outcome === "complete" || play.outcome === "run") && play.gain >= 100 - play.ballOn;
   var safety = !td && (play.outcome === "sack" || play.outcome === "run" || play.outcome === "complete") && play.ballOn + play.gain <= 0;
   var scored = false, extraLog = [];
   /* Box-score stats */
-  if(play.kind === "pass"){
+  if(play.penalty && play.penalty.nullify){ my.OL.penalties += play.penalty.yards < 0 ? 1 : 0; opp.BASE.penalties += play.penalty.yards > 0 ? 1 : 0; }
+  else if(play.kind === "pass"){
     if(play.outcome === "sack"){
       my.OL.sacks++; opp.BASE.sacks++;
       if(play.sackByDP){ opp.DP.sacks++; opp.DP.tackles++; }
     } else {
       my.QB.att++;
       if(play.outcome === "int"){ my.QB.ints++; opp.BASE.takeaways++; if(play.intByDP){ opp.DP.takeaways++; opp.DP.tackles++; } }
-      else if(play.outcome === "incomplete"){ my[play.targetRole].tgt++; }
+      else if(play.outcome === "incomplete"){ my[play.targetRole].tgt++;
+        if(play.incType === "drop") my[play.targetRole].drops++;
+        if(play.incType === "breakup"){ opp.BASE.pbu++; if(play.pbuByDP) opp.DP.pbu++; } }
       else {
         my.QB.comp++; my.QB.passYds += play.gain; if(td) my.QB.passTD++;
         var ts = my[play.targetRole]; ts.tgt++; ts.rec++; ts.recYds += play.gain; if(td) ts.recTD++;
@@ -1819,16 +1921,30 @@ function applySimPlay(play){
   } else if(play.kind === "run"){
     var cs = my[play.carrierRole]; cs.car++; cs.rushYds += play.gain; if(td) cs.rushTD++;
   }
-  if(play.outcome === "fumble"){
+  if(play.outcome === "fumble" || play.outcome === "fumble-recovered"){
     var fumRole = play.kind === "pass" ? play.targetRole : play.carrierRole;
-    if(my[fumRole]){ my[fumRole].fum++; my[fumRole].fumLost++; }
-    opp.BASE.takeaways++; opp.BASE.ff++;
-    if(play.fumbleByDP){ opp.DP.takeaways++; opp.DP.tackles++; opp.DP.ff++; }
+    if(my[fumRole]){ my[fumRole].fum++; if(play.outcome === "fumble") my[fumRole].fumLost++; }
+    opp.BASE.ff++;
+    if(play.outcome === "fumble") opp.BASE.takeaways++;
+    if(play.fumbleByDP){ opp.DP.tackles++; opp.DP.ff++; if(play.outcome === "fumble") opp.DP.takeaways++; }
   }
   if(!td && (play.outcome === "complete" || play.outcome === "run") && Math.random() < 0.22) opp.DP.tackles++;
+  var conversion = function(teamIdx){
+    var diffNow = SIM.score[teamIdx] - SIM.score[1 - teamIdx];
+    var goTwo = SIM.q >= 4 && SIM.clock < 420 && (diffNow === -2 || diffNow === -5 || diffNow === 1 || diffNow === 5);
+    if(goTwo){
+      var good2 = Math.random() < 0.48;
+      if(good2) SIM.score[teamIdx] += 2;
+      return " They go for two — " + (good2 ? "GOOD!" : "NO GOOD.");
+    }
+    var pat = Math.random() < 0.94;
+    if(pat) SIM.score[teamIdx] += 1;
+    return pat ? "" : " The extra point is NO GOOD!";
+  };
   var defTD = !!play.returnTD;
   if(defTD){
-    SIM.score[other] += 7; scored = true;
+    SIM.score[other] += 6; scored = true;
+    play.text += conversion(other);
     opp.BASE.returnTD++;
     if(play.returnScorerRole === "DP") opp.DP.returnTD++;
     if(!SIM.quiet){
@@ -1845,7 +1961,8 @@ function applySimPlay(play){
     }
   }
   if(td){
-    SIM.score[poss] += 7; scored = true;
+    SIM.score[poss] += 6; scored = true;
+    play.text += conversion(poss);
     if(!SIM.quiet){
       var confColors = [me.color, "#ffc72c", "#ffffff", "#38bdf8", "#f472b6"];
       SIM.celebration = { team:me.name, short:me.short, scorer:play.scorerName || me.name,
@@ -1859,24 +1976,61 @@ function applySimPlay(play){
         }) };
     }
   }
+  if(play.outcome === "punt-return-td"){
+    SIM.score[other] += 6; scored = true; opp.BASE.returnTD++;
+    play.text += conversion(other);
+    if(!SIM.quiet){
+      var confColors3 = [op.color, "#ffc72c", "#ffffff", "#38bdf8"];
+      SIM.celebration = { team:op.name, short:op.short, scorer:op.name + " return team",
+        startedAt:Date.now(), duration:2600,
+        pieces:Array.from({ length:110 }, function(_, i){
+          var left = i % 2 === 0;
+          return { left:left, delay:Math.random() * 450, x:Math.random() * 26,
+            vx:(left ? 1 : -1) * (55 + Math.random() * 130), vy:-(150 + Math.random() * 190),
+            size:4 + Math.random() * 6, rot:Math.random() * Math.PI, spin:(Math.random() - 0.5) * 14,
+            color:confColors3[i % confColors3.length] };
+        }) };
+    }
+  }
   if(play.outcome === "fg-good"){ SIM.score[poss] += 3; scored = true; }
   if(safety){ SIM.score[other] += 2; scored = true; play.text += " SAFETY! " + op.name + " get 2 points."; }
   /* Next possession / down */
   var nextPoss = poss, nextBall = play.ballOn + play.gain, nextDown = play.down + 1, nextToGo = play.toGo - play.gain;
   var turnover = false;
-  if(defTD){
-    nextPoss = poss; nextBall = 25; nextDown = 1; nextToGo = 10; turnover = true;
+  var kickoffSpot = function(){
+    var roll = Math.random();
+    if(roll < 0.45) return { spot:25, note:null };
+    var spot = Math.round(simClamp(simGauss() * 6 + 28, 12, 48));
+    return { spot:spot, note:"Kickoff returned to the " + spot + "." };
+  };
+  if(play.outcome === "penalty" && play.penalty){
+    nextPoss = poss;
+    nextBall = simClamp(play.ballOn + play.penalty.yards, 1, 99);
+    if(play.penalty.autoFirst || play.penalty.yards >= play.toGo){ nextDown = 1; nextToGo = Math.min(10, 100 - nextBall); }
+    else { nextDown = play.down; nextToGo = Math.max(1, play.toGo - play.penalty.yards); }
+  } else if(defTD || play.outcome === "punt-return-td"){
+    var ko1 = kickoffSpot();
+    nextPoss = poss; nextBall = ko1.spot; nextDown = 1; nextToGo = 10; turnover = true;
+    if(ko1.note) extraLog.push(ko1.note);
   } else if(td || play.outcome === "fg-good"){
-    nextPoss = other; nextBall = 25; nextDown = 1; nextToGo = 10;
+    var ko2 = kickoffSpot();
+    nextPoss = other; nextBall = ko2.spot; nextDown = 1; nextToGo = 10;
+    if(ko2.note) extraLog.push(ko2.note);
     var diffAfter = SIM.score[poss] - SIM.score[other];
     if(SIM.q === 4 && SIM.clock > 0 && SIM.clock < 150 && diffAfter < 0 && diffAfter >= -8 && Math.random() < 0.18){
       nextPoss = poss; nextBall = 45;
       extraLog.push("ONSIDE KICK RECOVERED by " + me.name + "! They keep the ball with a chance to steal this one.");
     }
-  } else if(play.outcome === "fg-miss"){
+  } else if(play.outcome === "fg-miss" || play.outcome === "fg-block"){
     nextPoss = other; nextBall = simClamp(100 - play.ballOn, 20, 80); nextDown = 1; nextToGo = 10; turnover = true;
+  } else if(play.outcome === "punt-block"){
+    nextPoss = other; nextBall = simClamp(100 - play.ballOn, 55, 92); nextDown = 1; nextToGo = 10; turnover = true;
+  } else if(play.outcome === "punt-muff"){
+    nextPoss = poss; nextBall = simClamp(play.puntTo, 5, 95); nextDown = 1; nextToGo = 10;
   } else if(play.outcome === "punt"){
-    nextPoss = other; nextBall = play.puntTo >= 100 ? 20 : simClamp(100 - play.puntTo, 5, 95); nextDown = 1; nextToGo = 10;
+    nextPoss = other;
+    nextBall = play.puntTo >= 100 ? 20 : simClamp(100 - (play.puntTo - (play.returnYds || 0)), 5, 95);
+    nextDown = 1; nextToGo = 10;
   } else if(play.outcome === "int" || play.outcome === "fumble"){
     var spot = play.ballOn + play.gain;
     nextPoss = other; nextBall = spot >= 100 ? 20 : simClamp(100 - spot, 5, 95); nextDown = 1; nextToGo = 10; turnover = true;
@@ -1890,6 +2044,7 @@ function applySimPlay(play){
     play.text += " Turnover on downs!";
   }
   if(scored) play.text += " Score: " + SIM.teams[0].short + " " + SIM.score[0] + ", " + SIM.teams[1].short + " " + SIM.score[1] + ".";
+  if(play.timeoutNote) extraLog.push(play.timeoutNote);
   simLogAdd(play.text, scored || turnover);
   extraLog.forEach(function(t){ simLogAdd(t, true); });
   SIM.poss = nextPoss; SIM.ballOn = simClamp(nextBall, 1, 99); SIM.down = nextDown;
@@ -1900,19 +2055,20 @@ function applySimPlay(play){
   } else if(SIM.clock <= 0){
     if(SIM.q === 1){ SIM.q = 2; SIM.clock = 600; simLogAdd("End of the 1st quarter.", false); }
     else if(SIM.q === 2){
-      SIM.q = 3; SIM.clock = 600; SIM.poss = 1 - SIM.opening; SIM.ballOn = 25; SIM.down = 1; SIM.toGo = 10;
+      SIM.q = 3; SIM.clock = 600; SIM.poss = 1 - SIM.opening; SIM.ballOn = 25; SIM.down = 1; SIM.toGo = 10; SIM.timeouts = [3, 3];
       simLogAdd("Halftime: " + SIM.teams[0].short + " " + SIM.score[0] + ", " + SIM.teams[1].short + " " + SIM.score[1] + ". " + SIM.teams[SIM.poss].name + " receive the second-half kickoff.", true);
     }
     else if(SIM.q === 3){ SIM.q = 4; SIM.clock = 600; simLogAdd("End of the 3rd quarter.", false); }
     else if(SIM.q === 4){
       if(SIM.score[0] === SIM.score[1]){
-        SIM.q = 5; SIM.clock = 300; SIM.poss = 1 - SIM.opening; SIM.ballOn = 25; SIM.down = 1; SIM.toGo = 10;
+        SIM.q = 5; SIM.clock = 300; SIM.poss = 1 - SIM.opening; SIM.ballOn = 25; SIM.down = 1; SIM.toGo = 10; SIM.timeouts = [2, 2];
         simLogAdd("We're tied — OVERTIME! Next score wins.", true);
       } else finishSim();
     }
     else { SIM.clock = 300; simLogAdd("Still tied in OT — we play on, next score wins.", false); }
   }
-  if(defTD) simBanner("🏈 TOUCHDOWN " + op.name + "!", (play.returnScorerName || op.name) + " scores on the return! " + play.text);
+  if(play.outcome === "punt-return-td") simBanner("🏈 TOUCHDOWN " + op.name + "!", "Punt return touchdown! " + play.text);
+  else if(defTD) simBanner("🏈 TOUCHDOWN " + op.name + "!", (play.returnScorerName || op.name) + " scores on the return! " + play.text);
   else if(td) simBanner("🏈 TOUCHDOWN " + me.name + "!", (play.scorerName || me.name) + " scores! " + play.text);
   else simBanner(play.name, play.text);
   if(SIM.wpHistory) SIM.wpHistory.push({ label:simClockText(), prob:simWinProb() });
@@ -1938,7 +2094,7 @@ function finishSim(){
   if(SEASON && SIM.kind === "solo" && !SIM.recorded) recordSeasonGame();
 }
 function simResetForStart(){
-  SIM.poss = 0; SIM.opening = 0; SIM.q = 1; SIM.clock = 600; SIM.ballOn = 25;
+  SIM.poss = 0; SIM.opening = 0; SIM.q = 1; SIM.clock = 600; SIM.ballOn = 25; SIM.timeouts = [3, 3];
   SIM.down = 1; SIM.toGo = 10; SIM.score = [0, 0]; SIM.log = []; SIM.plays = 0;
   SIM.stats = [simInitStats(SIM.teams[0]), simInitStats(SIM.teams[1])];
   SIM.form = [simClamp(simGauss() * 0.3, -0.7, 0.7), simClamp(simGauss() * 0.3, -0.7, 0.7)];
