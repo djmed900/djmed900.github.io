@@ -1087,11 +1087,24 @@ function simEff(role, pick){
   return (sc && !sc.pending) ? sc.effPPG : SIM_DEFAULTS[role];
 }
 function simRatings(lineup){
-  var per = {}, off = 0, def = 0;
-  ROLES.forEach(function(r){ per[r.id] = simEff(r.id, lineup[r.id]); });
+  /* Raw eff. pts/gm are not comparable across roles: a star DP can project
+     19 IDP pts/gm while a whole BASE defense projects 10, and star skill
+     players project far above replacement. Normalize each role onto a common
+     sim scale (average drafted team: offense ~84, defense ~13) so no single
+     role's scoring system dominates. Numbers box still shows raw projections. */
+  var raw = {}, per = {}, off = 0, def = 0;
+  ROLES.forEach(function(r){ raw[r.id] = simEff(r.id, lineup[r.id]); });
+  per.QB  = 16 + (raw.QB - 19) * 0.55;
+  per.RB  = 12 + (raw.RB - 15) * 0.50;
+  per.WR1 = 12 + (raw.WR1 - 16) * 0.55;
+  per.WR2 = 10 + (raw.WR2 - 13) * 0.55;
+  per.TE  = 8  + (raw.TE - 10) * 0.50;
+  per.OL  = 26 + (raw.OL - 27) * 0.70;
+  per.BASE = 6 + (raw.BASE - 7) * 0.80;
+  per.DP  = 7 + (raw.DP - 12) * 0.45;
   ["QB","RB","WR1","WR2","TE","OL"].forEach(function(k){ off += per[k]; });
   def = per.BASE + per.DP;
-  return { per:per, off:off, def:def, total:off + def };
+  return { per:per, raw:raw, off:off, def:def, total:off + def };
 }
 function simMakePick(p, team){
   return { name:p.full_name, detail:p.position || "", teamName:team.name, teamAbbr:team.abbr,
@@ -1121,14 +1134,14 @@ function buildOpponentLineup(team){
 }
 function simTeamObj(name, short, color, lineup){
   var r = simRatings(lineup);
-  return { name:name, short:short, color:color, lineup:lineup, per:r.per, off:r.off, def:r.def, total:r.total };
+  return { name:name, short:short, color:color, lineup:lineup, per:r.per, raw:r.raw, off:r.off, def:r.def, total:r.total };
 }
 function simInitStats(team){
   var out = {};
   ROLES.forEach(function(r){
     var p = team.lineup[r.id];
     out[r.id] = { role:r.id, name:p ? p.name : r.id, number:(p && p.number != null ? p.number : (SIM_FALLBACK_NUM[r.id] || null)),
-      proj:team.per[r.id], att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
+      proj:(team.raw ? team.raw[r.id] : team.per[r.id]), att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
       tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fum:0, fumLost:0, ff:0 };
   });
   return out;
@@ -1237,7 +1250,7 @@ function renderSimAll(){
 }
 function simAdv(poss){
   var me = SIM.teams[poss], op = SIM.teams[1 - poss];
-  return simClamp((me.off - 84) * 0.035 - (op.def - 13) * 0.10 + (SIM.form[poss] - SIM.form[1 - poss]), -1.15, 1.15);
+  return simClamp((me.off - 84) * 0.03 - (op.def - 13) * 0.10 + (SIM.form[poss] - SIM.form[1 - poss]), -1.15, 1.15);
 }
 var SIM_ROUTES = {
   go:[[0,7],[1,15],[1,25]], post:[[0,8],[7,16],[9,22]], corner:[[0,7],[-3,13],[-4,18]],
