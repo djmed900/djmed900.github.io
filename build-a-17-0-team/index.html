@@ -1129,7 +1129,7 @@ function simInitStats(team){
     var p = team.lineup[r.id];
     out[r.id] = { role:r.id, name:p ? p.name : r.id, number:(p && p.number != null ? p.number : (SIM_FALLBACK_NUM[r.id] || null)),
       proj:team.per[r.id], att:0, comp:0, passYds:0, passTD:0, ints:0, car:0, rushYds:0, rushTD:0,
-      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0 };
+      tgt:0, rec:0, recYds:0, recTD:0, tackles:0, sacks:0, takeaways:0, fum:0, fumLost:0, ff:0 };
   });
   return out;
 }
@@ -1188,12 +1188,13 @@ function simLogAdd(text, isScore){
   if(SIM.log.length > 220) SIM.log.length = 220;
 }
 function simStatLine(st){
-  if(st.role === "QB") return st.att ? (st.comp + "/" + st.att + ", " + st.passYds + " pass yds, " + st.passTD + " TD, " + st.ints + " INT" + (st.car ? " • " + st.car + " car, " + st.rushYds + " rush yds" + (st.rushTD ? ", " + st.rushTD + " rush TD" : "") : "")) : "—";
-  if(st.role === "RB") return (st.car || st.tgt) ? (st.car + " car, " + st.rushYds + " yds, " + st.rushTD + " TD" + (st.tgt ? " • " + st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds" : "")) : "—";
-  if(st.role === "WR1" || st.role === "WR2" || st.role === "TE") return st.tgt ? (st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds, " + st.recTD + " TD" + (st.car ? " • " + st.car + " car, " + st.rushYds + " yds" : "")) : "—";
+  var fumTxt = st.fumLost ? " • " + st.fumLost + " fumble" + (st.fumLost === 1 ? "" : "s") + " lost" : "";
+  if(st.role === "QB") return st.att ? (st.comp + "/" + st.att + ", " + st.passYds + " pass yds, " + st.passTD + " TD, " + st.ints + " INT" + (st.car ? " • " + st.car + " car, " + st.rushYds + " rush yds" + (st.rushTD ? ", " + st.rushTD + " rush TD" : "") : "") + fumTxt) : "—";
+  if(st.role === "RB") return (st.car || st.tgt) ? (st.car + " car, " + st.rushYds + " yds, " + st.rushTD + " TD" + (st.tgt ? " • " + st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds" : "") + fumTxt) : "—";
+  if(st.role === "WR1" || st.role === "WR2" || st.role === "TE") return st.tgt ? (st.rec + "/" + st.tgt + " rec, " + st.recYds + " yds, " + st.recTD + " TD" + (st.car ? " • " + st.car + " car, " + st.rushYds + " yds" : "") + fumTxt) : "—";
   if(st.role === "OL") return SIM.started ? ("Unit: " + st.sacks + " sack" + (st.sacks === 1 ? "" : "s") + " allowed") : "Full unit (6 circles)";
-  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s")) : "Full unit (11 circles)";
-  if(st.role === "DP") return SIM.started ? (st.tackles + " tackles, " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s")) : "Star defender ★";
+  if(st.role === "BASE") return SIM.started ? ("Unit: " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "")) : "Full unit (11 circles)";
+  if(st.role === "DP") return SIM.started ? (st.tackles + " tackles, " + st.sacks + " sacks, " + st.takeaways + " takeaway" + (st.takeaways === 1 ? "" : "s") + (st.ff ? ", " + st.ff + " forced fumble" + (st.ff === 1 ? "" : "s") : "")) : "Star defender ★";
   return "—";
 }
 function renderSimBox(){
@@ -1236,40 +1237,60 @@ function renderSimAll(){
 }
 function simAdv(poss){
   var me = SIM.teams[poss], op = SIM.teams[1 - poss];
-  return simClamp((me.off - op.off) * 0.045 + (me.def - op.def) * 0.16 + (SIM.form[poss] - SIM.form[1 - poss]), -1.15, 1.15);
+  return simClamp((me.off - 84) * 0.035 - (op.def - 13) * 0.10 + (SIM.form[poss] - SIM.form[1 - poss]), -1.15, 1.15);
 }
 var SIM_ROUTES = {
   go:[[0,7],[1,15],[1,25]], post:[[0,8],[7,16],[9,22]], corner:[[0,7],[-3,13],[-4,18]],
   slant:[[0,3],[5,6],[8,9]], dig:[[0,7],[9,10],[13,11]], curl:[[0,10],[1,8]],
   out:[[0,6],[-3,8]], comeback:[[0,12],[-2,10]], seam:[[0,7],[2,15],[2,21]],
   cross:[[6,4],[13,6],[18,7]], flat:[[-5,0],[-8,2]], wheel:[[-6,0],[-8,7],[-7,15]],
-  screen:[[2,-1],[3,0]], angle:[[-3,2],[3,5]], block:[[0,1]]
+  screen:[[2,-1],[3,0]], angle:[[-3,2],[3,5]], block:[[0,1]], fade:[[0,6],[-2,14],[-2,22]],
+  whip:[[-4,3],[2,4],[6,7]], pivot:[[5,5],[1,7],[-3,8]], sail:[[0,7],[-5,13],[-6,18]],
+  levels:[[4,5],[8,7]], choice:[[0,6],[3,9],[6,11]]
 };
 var SIM_PASS_PLAYS = [
-  { name:"Shotgun • Four Verticals", routes:{WR1:"go",WR2:"go",TE:"seam",RB:"flat"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[13,26] },
+  { name:"Shotgun • Four Verticals", routes:{WR1:"go",WR2:"go",TE:"seam",RB:"flat"}, w:{WR1:3.4,WR2:3.2,TE:2,RB:0.56}, depth:[13,26] },
   { name:"Play Action • Deep Post", routes:{WR1:"post",WR2:"go",TE:"cross",RB:"block"}, w:{WR1:4,WR2:2,TE:2}, depth:[14,28] },
-  { name:"Shotgun • Slant-Flat", routes:{WR1:"slant",WR2:"curl",TE:"flat",RB:"flat"}, w:{WR1:4,WR2:2,TE:1,RB:2}, depth:[4,10] },
-  { name:"Trips • Curl-Out", routes:{WR1:"curl",WR2:"out",TE:"seam",RB:"angle"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[6,12] },
-  { name:"Empty • Mesh Crossers", routes:{WR1:"cross",WR2:"cross",TE:"curl",RB:"wheel"}, w:{WR1:3,WR2:3,TE:2,RB:2}, depth:[5,12] },
-  { name:"Play Action • Bootleg", routes:{WR1:"go",WR2:"dig",TE:"flat",RB:"flat"}, w:{WR1:2,WR2:2,TE:3,RB:1}, depth:[6,16] },
-  { name:"Shotgun • Bubble Screen", routes:{WR1:"screen",WR2:"go",TE:"block",RB:"flat"}, w:{WR1:5,WR2:1,RB:1}, depth:[-1,3], screen:true },
-  { name:"Shotgun • Dig & Comeback", routes:{WR1:"dig",WR2:"comeback",TE:"seam",RB:"flat"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[8,16] },
-  { name:"Pistol • Wheel Route", routes:{WR1:"go",WR2:"slant",TE:"curl",RB:"wheel"}, w:{WR1:2,WR2:2,TE:1,RB:4}, depth:[10,22] },
-  { name:"Shotgun • Corner & Seam", routes:{WR1:"corner",WR2:"post",TE:"seam",RB:"angle"}, w:{WR1:3,WR2:3,TE:2,RB:1}, depth:[11,22] }
+  { name:"Shotgun • Slant-Flat", routes:{WR1:"slant",WR2:"curl",TE:"flat",RB:"flat"}, w:{WR1:4.2,WR2:2.4,TE:1.4,RB:1.12}, depth:[4,10] },
+  { name:"Trips • Curl-Out", routes:{WR1:"curl",WR2:"out",TE:"seam",RB:"angle"}, w:{WR1:3.4,WR2:3.2,TE:2.2,RB:0.88}, depth:[6,12] },
+  { name:"Empty • Mesh Crossers", routes:{WR1:"cross",WR2:"cross",TE:"curl",RB:"wheel"}, w:{WR1:3.6,WR2:3.4,TE:2.4,RB:0.96}, depth:[5,12] },
+  { name:"Play Action • Bootleg", routes:{WR1:"go",WR2:"dig",TE:"flat",RB:"flat"}, w:{WR1:2.4,WR2:2.4,TE:3.2,RB:0.96}, depth:[6,16] },
+  { name:"Shotgun • Bubble Screen", routes:{WR1:"screen",WR2:"go",TE:"block",RB:"flat"}, w:{WR1:5.5,WR2:1.2,RB:0.56}, depth:[-1,3], screen:true },
+  { name:"Shotgun • Dig & Comeback", routes:{WR1:"dig",WR2:"comeback",TE:"seam",RB:"flat"}, w:{WR1:3.4,WR2:3.2,TE:2.2,RB:0.8}, depth:[8,16] },
+  { name:"Pistol • Wheel Route", routes:{WR1:"go",WR2:"slant",TE:"curl",RB:"wheel"}, w:{WR1:2.8,WR2:2.6,TE:1.6,RB:2.72}, depth:[10,22] },
+  { name:"Shotgun • Corner & Seam", routes:{WR1:"corner",WR2:"post",TE:"seam",RB:"angle"}, w:{WR1:3.4,WR2:3.2,TE:2.2,RB:0.72}, depth:[11,22] },
+  { name:"Trips • Flood", routes:{WR1:"go",WR2:"out",TE:"sail",RB:"flat"}, w:{WR1:2.6,WR2:3.2,TE:2.6,RB:0.8}, depth:[7,17] },
+  { name:"Shotgun • Smash", routes:{WR1:"curl",WR2:"corner",TE:"flat",RB:"block"}, w:{WR1:3.4,WR2:3.4,TE:1.6}, depth:[7,16] },
+  { name:"Empty • Levels", routes:{WR1:"levels",WR2:"dig",TE:"curl",RB:"whip"}, w:{WR1:3.2,WR2:3.2,TE:2.4,RB:1.12}, depth:[5,13] },
+  { name:"Play Action • Crossers", routes:{WR1:"cross",WR2:"post",TE:"seam",RB:"block"}, w:{WR1:3.8,WR2:2.8,TE:2.2}, depth:[10,22] },
+  { name:"RPO • Slant / Glance", routes:{WR1:"slant",WR2:"go",TE:"flat",RB:"flat"}, w:{WR1:4.6,WR2:2.2,TE:1.2,RB:0.8}, depth:[4,11] },
+  { name:"Shotgun • Fade & Pivot", routes:{WR1:"fade",WR2:"pivot",TE:"choice",RB:"angle"}, w:{WR1:3.2,WR2:3.0,TE:2.4,RB:0.8}, depth:[8,20] },
+  { name:"Pistol • Play Action Sail", routes:{WR1:"sail",WR2:"cross",TE:"corner",RB:"block"}, w:{WR1:3.4,WR2:3.0,TE:2.4}, depth:[10,21] }
 ];
 var SIM_RUN_PLAYS = [
-  { name:"I-Form • Inside Zone", carrier:"RB", gap:24, verb:"up the middle" },
-  { name:"Pistol • Counter", carrier:"RB", gap:31, verb:"on the counter" },
-  { name:"Shotgun • Outside Stretch", carrier:"RB", gap:40, verb:"around the right edge" },
-  { name:"I-Form • Power", carrier:"RB", gap:29, verb:"behind the right guard" },
-  { name:"Shotgun • QB Draw", carrier:"QB", gap:26.65, verb:"on the QB draw" },
-  { name:"Jet Sweep", carrier:"WR1", gap:44, verb:"on the jet sweep" },
-  { name:"Shotgun • HB Draw", carrier:"RB", gap:25, verb:"on the draw" }
+  { name:"I-Form • Inside Zone", carrier:"RB", gap:24, verb:"up the middle", w:3.2 },
+  { name:"Pistol • Counter", carrier:"RB", gap:31, verb:"on the counter", w:2.4 },
+  { name:"Shotgun • Outside Stretch", carrier:"RB", gap:40, verb:"around the right edge", w:2.2 },
+  { name:"I-Form • Power", carrier:"RB", gap:29, verb:"behind the right guard", w:2.4 },
+  { name:"Shotgun • Duo", carrier:"RB", gap:28, verb:"on duo", w:2.6 },
+  { name:"Pistol • Trap", carrier:"RB", gap:30, verb:"on the trap", w:1.4 },
+  { name:"Shotgun • Toss Sweep", carrier:"RB", gap:43, verb:"on the toss", w:1.5 },
+  { name:"Shotgun • HB Draw", carrier:"RB", gap:25, verb:"on the draw", w:1.3 },
+  { name:"Shotgun • QB Draw", carrier:"QB", gap:26.65, verb:"on the QB draw", w:0.7 },
+  { name:"Pistol • QB Keeper", carrier:"QB", gap:35, verb:"on the keeper", w:0.6 },
+  { name:"Jet Sweep", carrier:"WR1", gap:44, verb:"on the jet sweep", w:0.35 },
+  { name:"End Around", carrier:"WR2", gap:9, verb:"on the end around", w:0.3 }
 ];
+function simWeightedPick(list){
+  var tot = list.reduce(function(sum, x){ return sum + (x.w || 1); }, 0);
+  var roll = Math.random() * tot;
+  for(var i = 0; i < list.length; i++){ roll -= (list[i].w || 1); if(roll <= 0) return list[i]; }
+  return list[list.length - 1];
+}
 function simRoutePoints(kind, startX, ballOn, scaleDy){
   var inward = startX < 26.65 ? 1 : -1;
   return (SIM_ROUTES[kind] || SIM_ROUTES.go).map(function(pt){
-    return [simClamp(startX + inward * pt[0], 2, 51.3), ballOn + pt[1] * (scaleDy || 1)];
+    return [simClamp(startX + inward * pt[0], 2, 51.3), simClamp(ballOn + pt[1] * (scaleDy || 1), -6, 106)];
   });
 }
 function simActor(role, label, num, color, side, x, y, path, opts){
@@ -1340,14 +1361,17 @@ function createSimPlay(){
     play.kind = "pass"; play.template = tpl;
     play.name += tpl.name;
     /* pick target, weighted by route + projected strength */
-    var roles = Object.keys(tpl.w), weights = roles.map(function(r){ return tpl.w[r] * (0.65 + me.per[r] / 22); });
+    var roleFactor = { WR1:1.15, WR2:1.0, TE:0.88, RB:0.85 };
+    var roles = Object.keys(tpl.w), weights = roles.map(function(r){ return tpl.w[r] * (roleFactor[r] || 1) * (0.65 + me.per[r] / 22); });
     var tot = weights.reduce(function(s, w){ return s + w; }, 0), roll = Math.random() * tot, target = roles[0];
     for(var i = 0; i < roles.length; i++){ roll -= weights[i]; if(roll <= 0){ target = roles[i]; break; } }
     play.targetRole = target;
     var depth = Math.round(simRand(tpl.depth[0], tpl.depth[1]) + adv * 0.8);
+    depth = Math.min(depth, Math.max(2, 100 - ballOn + 7));
     play.depth = depth;
-    var sackP = simClamp(0.058 - (me.per.OL - 26) * 0.0022 - (op.def - 13) * 0.003 - adv * 0.008, 0.02, 0.11);
-    var intP = simClamp(0.02 + Math.max(0, depth) * 0.0007 - (me.per.QB - 16) * 0.0012 - adv * 0.006, 0.007, 0.05);
+    var defEdge = op.def - 13;
+    var sackP = simClamp(0.055 - (me.per.OL - 26) * 0.0042 + defEdge * 0.0025 - adv * 0.006, 0.018, 0.125);
+    var intP = simClamp(0.019 + Math.max(0, depth) * 0.0007 - (me.per.QB - 16) * 0.0011 + defEdge * 0.0012 - adv * 0.004, 0.006, 0.055);
     var qbName = simLast(me.lineup.QB.name), tgtName = simLast(me.lineup[target].name);
     if(Math.random() < sackP){
       play.outcome = "sack"; play.gain = -Math.round(simRand(4, 9));
@@ -1360,16 +1384,16 @@ function createSimPlay(){
       play.text = "INTERCEPTED! " + qbName + "'s pass for " + tgtName + " is picked off by " + (play.intByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + "!";
       play.clockUse = Math.round(simRand(12, 22));
     } else {
-      var compP = tpl.screen ? 0.87 : simClamp(0.715 - Math.max(0, depth) * 0.0085 + (me.per[target] - 12) * 0.009 + adv * 0.03, 0.36, 0.84);
+      var compP = tpl.screen ? simClamp(0.86 - defEdge * 0.004, 0.78, 0.90) : simClamp(0.715 - Math.max(0, depth) * 0.0085 + (me.per[target] - 12) * 0.009 - defEdge * 0.005 + adv * 0.025, 0.34, 0.84);
       if(Math.random() < compP){
-        var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22)));
-        if(Math.random() < 0.07) yac += Math.round(simRand(10, 26));
+        var yac = Math.max(0, Math.round(Math.abs(simGauss()) * (3.3 + Math.max(0, me.per[target] - 10) * 0.22) * simClamp(1 - defEdge * 0.025, 0.82, 1.12)));
+        if(Math.random() < simClamp(0.07 - defEdge * 0.004, 0.035, 0.10)) yac += Math.round(simRand(10, 26));
         play.outcome = "complete";
         play.gain = Math.min(depth + yac, 100 - ballOn);
         play.carrierRole = target;
         var td = play.gain >= 100 - ballOn;
         play.text = qbName + " hits " + tgtName + " on the " + tpl.routes[target] + " route for " + play.gain + " yards" + (td ? " — TOUCHDOWN " + me.short + "!" : ".");
-        if(!td && Math.random() < 0.01){ play.outcome = "fumble"; play.text += " FUMBLE! " + op.name + " recover!"; }
+        if(!td && Math.random() < simClamp(0.007 + defEdge * 0.0008, 0.003, 0.018)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
         play.clockUse = Math.round(simRand(25, 43));
       } else {
         play.outcome = "incomplete"; play.gain = 0;
@@ -1378,20 +1402,21 @@ function createSimPlay(){
       }
     }
   } else {
-    var rtpl = simPick(SIM_RUN_PLAYS);
-    if(SIM.down === 3 && SIM.toGo <= 2) rtpl = simPick(SIM_RUN_PLAYS.slice(0, 4));
+    var rtpl = simWeightedPick(SIM_RUN_PLAYS);
+    if(SIM.down === 3 && SIM.toGo <= 2) rtpl = simWeightedPick(SIM_RUN_PLAYS.slice(0, 6));
     play.kind = "run"; play.template = rtpl;
     play.name += rtpl.name;
     play.carrierRole = rtpl.carrier;
     var skill = (me.per[rtpl.carrier] - (rtpl.carrier === "RB" ? 13 : 12)) * 0.14;
-    var gain = Math.round(simGauss() * 3.4 + 4.55 + adv + skill + (me.per.OL - 26) * 0.07);
-    if(Math.random() < 0.06) gain += Math.round(simRand(12, 34));
+    var runDefEdge = op.def - 13;
+    var gain = Math.round(simGauss() * 3.4 + 4.55 + adv + skill + (me.per.OL - 26) * 0.09 - runDefEdge * 0.10);
+    if(Math.random() < simClamp(0.06 - runDefEdge * 0.004, 0.03, 0.09)) gain += Math.round(simRand(12, 34));
     play.gain = simClamp(gain, -4, 100 - ballOn);
     play.outcome = "run";
     var cName = simLast(me.lineup[rtpl.carrier].name);
     var rtd = play.gain >= 100 - ballOn;
     play.text = cName + " " + rtpl.verb + " for " + play.gain + " yards" + (rtd ? " — TOUCHDOWN " + me.short + "!" : ".");
-    if(!rtd && Math.random() < 0.012){ play.outcome = "fumble"; play.text += " FUMBLE! " + op.name + " recover!"; }
+    if(!rtd && Math.random() < simClamp(0.009 + runDefEdge * 0.0009, 0.004, 0.02)){ play.outcome = "fumble"; play.fumbleByDP = Math.random() < 0.35; play.text += " FUMBLE! Forced by " + (play.fumbleByDP ? simLast(op.lineup.DP.name) + " (DP)" : "the " + op.short + " defense") + " — " + op.name + " recover!"; }
     play.clockUse = Math.round(simRand(30, 47));
   }
   if(late && diff <= 0 && play.outcome !== "complete" && play.outcome !== "run") play.clockUse = Math.min(play.clockUse, 16);
@@ -1445,12 +1470,13 @@ function buildSimActors(play){
     }
   });
   /* Carrier / target end point */
-  var endY = ballOn + play.gain + (play.gain >= 100 - ballOn ? 2.5 : 0);
+  var endY = Math.min(106.5, ballOn + play.gain + (play.gain >= 100 - ballOn ? 2.5 : 0));
   if(play.outcome === "complete" || play.outcome === "fumble"){
     var tp = paths[play.targetRole] || paths[play.carrierRole];
     if(tp && tp.length){
       play.catchPt = tp[tp.length - 1].slice();
-      if(play.kind === "pass") play.catchPt[1] = ballOn + play.depth;
+      if(play.kind === "pass") play.catchPt[1] = Math.min(106, ballOn + play.depth);
+      if(play.kind === "pass" && tp.length) tp[tp.length - 1] = play.catchPt.slice();
       var endX = simClamp(play.catchPt[0] + simRand(-3, 3), 2.5, 50.8);
       play.endPt = [endX, endY];
       if(play.kind === "pass" && play.gain > play.depth) tp.push(play.endPt.slice());
@@ -1463,11 +1489,14 @@ function buildSimActors(play){
   } else if(play.outcome === "int"){
     var ip = paths[play.targetRole];
     play.catchPt = ip && ip.length ? ip[ip.length - 1].slice() : [26.65, ballOn + play.gain];
-    play.catchPt[1] = ballOn + play.gain;
+    play.catchPt[1] = Math.min(106, ballOn + play.gain);
+    if(ip && ip.length) ip[ip.length - 1] = play.catchPt.slice();
     play.endPt = play.catchPt.slice();
   } else if(play.outcome === "incomplete"){
     var np = paths[play.targetRole];
-    play.catchPt = np && np.length ? np[np.length - 1].slice() : [26.65, ballOn + play.depth];
+    play.catchPt = np && np.length ? np[np.length - 1].slice() : [26.65, Math.min(106, ballOn + play.depth)];
+    play.catchPt[1] = Math.min(106, ballOn + play.depth);
+    if(np && np.length) np[np.length - 1] = play.catchPt.slice();
     play.endPt = play.catchPt.slice();
   } else if(play.outcome === "sack" || play.outcome === "kneel"){
     play.endPt = [25.2, ballOn + play.gain];
@@ -1482,9 +1511,18 @@ function buildSimActors(play){
   else qbPath = [[22, ballOn - 6]];
   actors.push(simActor("QB", simLast(me.lineup.QB.name), num("QB"), me.color, "off", startX.QB, ballOn + startDy.QB, qbPath, { showLabel:true, speed:0.8 }));
   ["RB", "WR1", "WR2", "TE"].forEach(function(role){
+    var keys = null;
+    if(isPass && role === play.targetRole && play.catchPt && play.outcome !== "sack"){
+      var rp = paths[role] || [];
+      var mid1 = rp.length > 1 ? rp[Math.floor(rp.length / 2)] : play.catchPt;
+      var mid2 = rp.length > 2 ? rp[rp.length - 2] : mid1;
+      var finish = (play.outcome === "complete" || play.outcome === "fumble") ? play.endPt : play.catchPt;
+      keys = [[0, startX[role], ballOn + startDy[role]], [0.45, mid1[0], mid1[1]], [0.62, mid2[0], mid2[1]],
+        [0.82, play.catchPt[0], play.catchPt[1]], [1, finish[0], finish[1]]];
+    }
     actors.push(simActor(role, simLast(me.lineup[role].name), num(role), me.color, "off",
       startX[role], ballOn + startDy[role], paths[role],
-      { showLabel:true, route:!!routesShown[role], speed:0.96 + Math.random() * 0.08 }));
+      { showLabel:true, route:!!routesShown[role], speed:0.96 + Math.random() * 0.08, keys:keys }));
   });
   if(play.kind === "fg"){
     actors.push(simActor("K", "K", 9, me.color, "off", 23.5, ballOn - 9.5, [[25.4, ballOn - 7.4]], { showLabel:true, speed:0.7 }));
@@ -1621,7 +1659,12 @@ function applySimPlay(play){
   } else if(play.kind === "run"){
     var cs = my[play.carrierRole]; cs.car++; cs.rushYds += play.gain; if(td) cs.rushTD++;
   }
-  if(play.outcome === "fumble"){ opp.BASE.takeaways++; if(Math.random() < 0.3){ opp.DP.takeaways++; opp.DP.tackles++; } }
+  if(play.outcome === "fumble"){
+    var fumRole = play.kind === "pass" ? play.targetRole : play.carrierRole;
+    if(my[fumRole]){ my[fumRole].fum++; my[fumRole].fumLost++; }
+    opp.BASE.takeaways++; opp.BASE.ff++;
+    if(play.fumbleByDP){ opp.DP.takeaways++; opp.DP.tackles++; opp.DP.ff++; }
+  }
   if(!td && (play.outcome === "complete" || play.outcome === "run") && Math.random() < 0.22) opp.DP.tackles++;
   if(td){ SIM.score[poss] += 7; scored = true; }
   if(play.outcome === "fg-good"){ SIM.score[poss] += 3; scored = true; }
@@ -1826,9 +1869,17 @@ function drawSim(t){
   var play = SIM.play || SIM.preview || SIM.lastPlay;
   var WIN = 48;
   var focusY = play ? play.ballOn : 25;
-  if(play && t > 0.28) focusY = play.endPt ? play.endPt[1] : play.ballOn;
-  var camTarget = simClamp(focusY - 17, -10, 110 - WIN);
-  SIM.camY += (camTarget - SIM.camY) * (t === 0 ? 1 : 0.14);
+  if(play && t > 0.28){
+    var follow = simClamp((t - 0.28) / 0.62, 0, 1);
+    follow = follow * follow * (3 - 2 * follow);
+    var endFocus = play.endPt ? Math.min(106.5, play.endPt[1]) : play.ballOn;
+    focusY = play.ballOn + (endFocus - play.ballOn) * follow;
+  }
+  var camTarget = simClamp(focusY - 20, -10, 110 - WIN);
+  if(focusY > 88) camTarget = 110 - WIN; /* frame the whole end zone on scoring plays */
+  var camDiff = camTarget - SIM.camY;
+  SIM.camY += camDiff * (t === 0 ? 1 : Math.abs(camDiff) > 18 ? 0.38 : 0.2);
+  SIM.camY = simClamp(SIM.camY, -10, 110 - WIN);
   var camY = SIM.camY;
   var X = function(x){ return x / 53.3 * W; };
   var Y = function(y){ return H - (y - camY) / WIN * H; };
@@ -1902,6 +1953,7 @@ function drawSim(t){
   var positions = {};
   ordered.forEach(function(actor){
     var pos = simActorPos(actor, t);
+    pos = [simClamp(pos[0], 1.2, 52.1), simClamp(pos[1], -8, 108)];
     positions[actor.side + ":" + actor.role] = pos;
     var px = X(pos[0]), py = Y(pos[1]);
     var r = simClamp(W * (actor.big ? 0.034 : 0.030), 11, 18);
